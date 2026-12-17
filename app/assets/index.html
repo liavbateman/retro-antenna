@@ -1,0 +1,2556 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1, maximum-scale=1, user-scalable=no">
+<title>Retro Antenna</title>
+<!-- nothing shows until the saved language and theme are applied (no English flash before Hebrew); 3 s safety net -->
+<style>html:not(.ready) #tv { visibility: hidden; }</style>
+<script>setTimeout(function () { document.documentElement.classList.add('ready'); }, 3000);</script>
+<style>
+  :root {
+    --bg: #0b1220; --panel: #111a2c; --panel2: #16223a; --line: #22304d; --text: #e9eef8; --dim: #8d9ab3;
+    --accent: #2e6bff; --accent2: #5b8cff; --amber: #ffc266; --red: #ff5c6c; --green: #44d19a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--bg); color: var(--text); font: 14px/1.35 system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    overflow: hidden; height: 100%; user-select: none; }
+  #tv { position: absolute; left: 0; top: 0; width: 960px; height: 540px; transform-origin: 0 0; display: flex; flex-direction: column; overflow: hidden; }
+  [hidden] { display: none !important; }
+
+  /* top bar */
+  header { height: 50px; flex: none; display: flex; align-items: center; gap: 4px; padding: 0 18px; border-bottom: 1px solid var(--line); }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 17px; margin-right: 14px; letter-spacing: .3px; }
+  .brand i { width: 26px; height: 18px; border-radius: 4px; background: var(--accent); position: relative; }
+  .brand i::after { content: ""; position: absolute; left: 10px; top: 4px; border: 5px solid transparent; border-left: 7px solid #fff; border-right: 0; }
+  .tab { padding: 6px 12px; border-radius: 8px; color: var(--dim); font-weight: 600; font-size: 14px; cursor: pointer; white-space: nowrap; }
+  .tab { position: relative; }
+  .tab.on { color: var(--text); }
+  .tab.on::after { content: ""; position: absolute; left: 12px; right: 12px; bottom: -2px; height: 3px; border-radius: 2px; background: var(--accent); }
+  .tab.focus { background: var(--accent-d); color: #fff; }
+  #clock { color: var(--dim); font-weight: 600; font-variant-numeric: tabular-nums; }
+  #plname { margin-left: auto; color: var(--dim); font-size: 12px; margin-right: 12px; max-width: 150px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+
+  main { flex: 1; display: flex; min-height: 0; }
+  .col { display: flex; flex-direction: column; min-height: 0; border-right: 1px solid var(--line); }
+  .col h3 { flex: none; font-size: 11px; text-transform: uppercase; letter-spacing: 1px; color: var(--dim); padding: 10px 14px 6px; font-weight: 700;
+    display: flex; justify-content: space-between; gap: 8px; }
+  .col h3 span:last-child { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; text-transform: none; letter-spacing: 0; max-width: 70%; }
+  #cCats { width: 22%; }
+  #cItems { width: 40%; }
+  #cDetail { flex: 1; border-right: 0; padding: 16px 18px; overflow: hidden; }
+
+  /* virtual lists */
+  .vlist { position: relative; flex: 1; overflow: hidden; margin: 0 8px 8px; border-radius: 10px; outline: none; }
+  .vinner { position: absolute; top: 0; left: 0; right: 0; bottom: 0; }
+  .row { position: absolute; left: 0; right: 6px; display: flex; align-items: center; gap: 10px; padding: 0 10px; border-radius: 8px; cursor: pointer; overflow: hidden; }
+  .row.sel { background: var(--panel2); }
+  .vlist.focus .row.sel { background: var(--accent-d); color: #fff; }
+  .vlist.focus .row.sel small, .vlist.focus .row.sel .ct, .vlist.focus .row.sel .num { color: #dfe7ff; }
+  .row .nm, .row b { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 600; }
+  .row .ct { color: var(--dim); font-size: 12px; font-variant-numeric: tabular-nums; }
+  .row .num { width: 34px; flex: none; color: var(--dim); font-size: 12px; text-align: right; font-variant-numeric: tabular-nums; }
+  .row .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .row small { text-align: left; color: var(--amber); font-size: 11.5px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; min-height: 15px; }
+  .row small.dim { color: var(--dim); }
+  .row .star { color: var(--amber); font-size: 13px; }
+  /* a watched episode: ✓ at the end of the row, its name a little dimmer (the focused row stays white) */
+  .row .seen { color: #4cd38a; font-size: 18px; font-weight: 700; }
+  .row.watched b { opacity: .62; }
+  .vlist.focus .row.sel .seen { color: #fff; }
+  .vlist.focus .row.sel.watched b { opacity: 1; }
+  :root[data-theme=light] .row .seen { color: #157a43; }
+  .rp { display: block; height: 3px; margin-top: 3px; border-radius: 2px; background: rgba(255,255,255,.12); overflow: hidden; width: 70%; }
+  .rp i { display: block; height: 100%; background: var(--amber); }
+  .vlist.focus .row.sel .rp { background: rgba(255,255,255,.3); }
+  .vlist.focus .row.sel .rp i { background: #fff; }
+  .ar { font-size: .8em; letter-spacing: -3px; margin-right: 4px; }
+  .prog .ti { text-align: left; }
+  /* one category only: the column is hidden and the list gets the room */
+  main.onecat #cCats { display: none; }
+  main.onecat #cItems { width: 54%; }
+  .lg { width: 44px; height: 30px; flex: none; border-radius: 5px; background: #0d1626 center/contain no-repeat; display: grid; place-items: center;
+    font-size: 11px; font-weight: 800; color: var(--dim); overflow: hidden; }
+  .pst { width: 30px; height: 42px; flex: none; border-radius: 4px; background: #0d1626 center/cover no-repeat; }
+  .bar { position: absolute; right: 0; width: 3px; border-radius: 2px; background: var(--line); }
+  .empty { padding: 18px 16px; color: var(--dim); font-size: 13px; }
+
+  /* detail */
+  .dtop { display: flex; gap: 16px; align-items: flex-start; }
+  .dlogo { width: 120px; height: 80px; border-radius: 10px; background: #0d1626 center/contain no-repeat; flex: none; display: grid; place-items: center;
+    color: var(--dim); font-weight: 800; font-size: 20px; }
+  .dposter { width: 130px; height: 190px; border-radius: 10px; background: #0d1626 center/cover no-repeat; flex: none; }
+  .dname { font-size: 20px; font-weight: 800; line-height: 1.2; margin-bottom: 6px; word-break: break-word; }
+  .meta { color: var(--dim); font-size: 12.5px; display: flex; flex-wrap: wrap; gap: 4px 10px; }
+  .meta .rt { color: var(--amber); font-weight: 700; }
+  .btns { display: flex; gap: 8px; margin: 14px 0 12px; flex-wrap: wrap; }
+  .btn { padding: 8px 14px; border-radius: 8px; background: var(--panel2); font-weight: 700; font-size: 13px; cursor: pointer; white-space: nowrap; border: 0; color: var(--text); font-family: inherit; }
+  .btn.pri { background: #1d2c4d; }
+  .btn.focus { background: var(--accent-d); color: #fff; }
+  .btn.danger.focus { background: var(--red); }
+  .plot { color: #c3cce0; font-size: 13px; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 7; -webkit-box-orient: vertical; overflow: hidden; }
+  .prog { margin-top: 14px; }
+  .prog .p { padding: 8px 0; border-top: 1px solid var(--line); display: flex; gap: 12px; }
+  .prog .p:first-child { border-top: 0; }
+  .prog .t { color: var(--dim); font-variant-numeric: tabular-nums; width: 44px; flex: none; font-size: 12.5px; padding-top: 1px; }
+  .prog .p.now .t { color: var(--amber); font-weight: 700; }
+  .prog .ti { font-weight: 700; }
+  .prog .de { color: var(--dim); font-size: 12px; margin-top: 3px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .pbar { height: 4px; background: var(--line); border-radius: 2px; margin-top: 6px; overflow: hidden; }
+  .pbar i { display: block; height: 100%; background: var(--amber); }
+  .hint { color: var(--dim); font-size: 12px; margin-top: 10px; }
+
+  /* search */
+  #searchBox { margin: 4px 8px 8px; }
+  input, select { width: 100%; background: #0d1626; color: var(--text); border: 2px solid var(--line); border-radius: 8px; padding: 8px 10px;
+    font: inherit; font-size: 14px; outline: none; }
+  input.focus, input:focus { border-color: var(--accent); }
+
+  /* settings */
+  #settings { flex: 1; display: flex; min-height: 0; }
+  .snav { width: 24%; flex: none; padding: 14px 10px; border-right: 1px solid var(--line); display: flex; flex-direction: column; gap: 4px; }
+  .sn { padding: 10px 14px; border-radius: 10px; color: var(--dim); font-weight: 700; cursor: pointer; position: relative; }
+  .sn.on { color: var(--text); background: var(--panel2); }
+  .sn.on::before { content: ""; position: absolute; left: 0; top: 10px; bottom: 10px; width: 3px; border-radius: 2px; background: var(--accent); }
+  .sn.focus { background: var(--accent-d); color: #fff; }
+  .spane { flex: 1; overflow-y: auto; padding: 16px 26px 30px; scrollbar-width: none; }
+  .spane::-webkit-scrollbar { display: none; }
+  .spane .opt { margin-bottom: 6px; }
+
+  .keys { display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 13px; color: #c3cce0; background: var(--panel); border-radius: 10px; padding: 12px 14px; }
+  .keys span:nth-child(odd) { font-weight: 800; color: var(--text); white-space: nowrap; }
+  #settings h2, .spane h2 { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--dim); margin: 0 0 10px; }
+  .pl { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--panel); margin-bottom: 8px; cursor: pointer; }
+  .pl.focus { background: var(--accent-d); }
+  .pl .dot { width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--dim); flex: none; }
+  .pl.active .dot { background: var(--green); border-color: var(--green); }
+  .pl .info { flex: 1; min-width: 0; }
+  .pl .info b { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .pl .info small { color: var(--dim); font-size: 12px; }
+  .pl.focus .info small { color: #dfe7ff; }
+  .plrow { display: flex; gap: 6px; align-items: stretch; }
+  .plrow .pl { flex: 1; }
+  .plrow .btn { margin-bottom: 8px; display: grid; place-items: center; }
+  .plrow .btn.danger { margin-inline-start: 14px; }   /* a gap so Delete isn't pressed instead of Edit */
+  .opt { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--panel); margin-bottom: 8px; cursor: pointer; }
+  .opt.focus { background: var(--accent-d); }
+  .opt small { color: var(--dim); display: block; font-size: 12px; }
+  .opt.focus small { color: #dfe7ff; }
+  .opt .val { font-weight: 700; color: var(--amber); white-space: nowrap; }
+  .opt.focus .val { color: #fff; }
+
+  /* modal */
+  #modal { position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(4, 8, 16, .78); display: none; align-items: center; justify-content: center; z-index: 10; }
+  #modal.show { display: flex; }
+  .dlg { width: 560px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; }
+  .dlg h2 { font-size: 18px; margin-bottom: 12px; }
+  .dlg label { display: block; color: var(--dim); font-size: 12px; margin: 8px 0 4px; }
+  .dlg .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .seg { display: flex; gap: 6px; margin-bottom: 4px; }
+  .seg .btn.on { box-shadow: inset 0 0 0 2px var(--accent2); }
+  .dlg .foot { display: flex; justify-content: flex-end; gap: 8px; margin-top: 16px; }
+  .dlg p { color: #c3cce0; margin-bottom: 6px; }
+  .err { color: var(--red); font-size: 12.5px; min-height: 16px; margin-top: 8px; }
+  .arcdays { flex-wrap: wrap; margin-bottom: 8px; }
+  .arclist { max-height: 250px; overflow-y: auto; scrollbar-width: none; border-radius: 8px; }
+  .arclist::-webkit-scrollbar { display: none; }
+  .arcp.later .t, .arcp.later .ti { opacity: .6; }
+  .arcp .lt { color: var(--dim); }
+  .arcp { display: flex; gap: 12px; align-items: center; padding: 7px 10px; border-radius: 8px; cursor: pointer; }
+  .arcp .t { color: var(--dim); font-variant-numeric: tabular-nums; width: 44px; flex: none; }
+  .arcp .ti { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-weight: 600; }
+  .arcp .tw { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .arcp .tw .ti { flex: none; }
+  .arcp .tw small { color: var(--dim); font-size: 11.5px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .arcp.focus .tw small { color: #dfe7ff; }
+  .arcp em { color: var(--amber); font-style: normal; font-size: 12px; }
+  .arcp.focus { background: var(--accent-d); }
+  .arcp.focus .t, .arcp.focus em { color: #dfe7ff; }
+  .arcago { align-items: center; margin: 10px 0 0; }
+  .arcago .btn { padding: 6px 10px; }
+
+  #toast { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); background: #1d2c4d; border: 1px solid var(--line); padding: 10px 18px;
+    border-radius: 10px; font-weight: 600; z-index: 20; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: 80%; text-align: center; }
+  #toast.show { opacity: 1; }
+  #welcome { flex: 1; display: grid; place-items: center; text-align: center; }
+  #welcome h1 { font-size: 26px; margin-bottom: 8px; }
+  #welcome p { color: var(--dim); margin-bottom: 18px; }
+  .spin { display: inline-block; width: 14px; height: 14px; border: 2px solid var(--dim); border-top-color: transparent; border-radius: 50%; animation: r 0.8s linear infinite; vertical-align: -2px; margin-right: 6px; }
+  @keyframes r { to { transform: rotate(360deg); } }
+
+  /* ===== design v2: depth, cards, a clear glow on whatever has the focus ===== */
+  :root {
+    --bg: #080d18; --panel: rgba(255,255,255,.045); --panel2: rgba(255,255,255,.08); --line: rgba(255,255,255,.07);
+    --text: #eef2fa; --dim: #8e9bb5; --accent: #3a74ff; --accent2: #6f9bff; --glow: 0 0 0 2px rgba(111,155,255,.55), 0 8px 22px rgba(30,80,220,.45);
+  }
+  html, body { background: radial-gradient(900px 420px at 72% -12%, #1c3266 0%, rgba(28,50,102,0) 70%),
+    radial-gradient(700px 400px at -10% 110%, #11204a 0%, rgba(17,32,74,0) 65%), var(--bg); }
+  #tv { background: transparent; }
+
+  /* top bar: brand · the three places in a capsule, centred · clock */
+  header { height: 58px; border-bottom: 0; padding: 0 22px; gap: 0; }
+  .brand { font-size: 18px; margin-right: 0; width: 200px; }
+  .brand i { width: 28px; height: 20px; border-radius: 6px; background: linear-gradient(135deg, #4b83ff, #2a5ce0); box-shadow: 0 4px 12px rgba(58,116,255,.5); }
+  .tabs { flex: 1; display: flex; justify-content: center; }
+  .tabs { gap: 4px; }
+  .tabs .tab { display: flex; align-items: center; gap: 7px; padding: 8px 16px; border-radius: 999px; font-size: 14.5px; color: var(--dim); transition: background .12s, color .12s; }
+  .tabs .tab svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; }
+  .tabs .tab[data-tab=fav] svg { stroke-width: 1.7; }
+  .tabs .tab.on { color: var(--text); background: var(--panel2); }
+  .tabs .tab.on::after { display: none; }
+  .tabs .tab.focus { background: var(--accent-d); color: #fff; box-shadow: var(--glow); }
+  .hright { width: 200px; display: flex; flex-direction: column; align-items: flex-end; line-height: 1.15; }
+  #clock { font-size: 17px; color: var(--text); font-weight: 700; }
+  #plname { margin: 0; font-size: 11px; max-width: 200px; }
+
+  /* columns become cards */
+  main#browse { padding: 0 14px 14px; gap: 12px; }
+  .col { border-right: 0; background: var(--panel); border-radius: 16px; }
+  #cDetail { padding: 18px 20px; }
+  .col h3 { padding: 12px 16px 8px; }
+  .vlist { margin: 0 8px 10px; }
+  .row { border-radius: 12px; transition: transform .1s ease-out; }
+  .row.sel { background: var(--panel2); }
+  .vlist.focus .row.sel { background: linear-gradient(90deg, #3a74ff, #2f62e6); box-shadow: var(--glow); transform: scale(1.012); z-index: 1; }
+  .lg { background-color: rgba(0,0,0,.28); border-radius: 7px; }
+  .dlogo, .dposter { background-color: rgba(0,0,0,.28); border-radius: 14px; }
+  /* depth: the focused row stands out (its logo grows, a deeper shadow); the details rise in */
+  .row .lg, .row .pst { transition: transform .16s ease-out; }
+  .prog .pw { color: var(--dim); font-size: 11.5px; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .prog .p.now .pw { color: var(--amber); }
+  :root[data-theme=light] .prog .p.now .pw { color: #8a4b00; }
+  .vlist.focus .row.sel { box-shadow: var(--glow), 0 10px 22px rgba(0,0,0,.38); }
+  .vlist.focus .row.sel .lg { transform: scale(1.14); }
+  .vlist.focus .row.sel .pst { transform: scale(1.06); }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+  #detail > * { animation: rise .22s ease-out both; }
+  #detail > :nth-child(2) { animation-delay: .04s; } #detail > :nth-child(3) { animation-delay: .08s; }
+  @media (prefers-reduced-motion: reduce) { #detail > *, .row, .row .lg { animation: none; transition: none; } }
+
+  /* buttons */
+  .btn { border-radius: 999px; padding: 9px 18px; background: var(--panel2); }
+  .btn.pri { background: rgba(58,116,255,.22); color: #dbe6ff; }
+  .btn.focus { background: var(--accent-d); color: #fff; box-shadow: var(--glow); }
+
+  /* settings */
+  .snav { border-right: 0; padding: 4px 0; gap: 6px; }
+  #settings { gap: 12px; padding: 0 14px 14px; }
+  .snav, .spane { background: var(--panel); border-radius: 16px; }
+  .snav { padding: 10px; }
+  .sn { border-radius: 12px; }
+  .sn.focus { box-shadow: var(--glow); }
+  .opt { background: rgba(255,255,255,.035); border-radius: 12px; }
+  .opt.focus { background: var(--accent-d); box-shadow: var(--glow); }
+  .pl { background: rgba(255,255,255,.035); border-radius: 12px; }
+  .pl.focus { box-shadow: var(--glow); }
+  .keys { background: rgba(255,255,255,.035); }
+
+  /* dialogs and toast */
+  .dlg { background: #111a2e; border: 1px solid rgba(255,255,255,.08); border-radius: 20px; box-shadow: 0 30px 80px rgba(0,0,0,.6); }
+  #toast { background: rgba(20,32,60,.95); border: 1px solid rgba(255,255,255,.08); border-radius: 999px; padding: 10px 22px; box-shadow: 0 10px 30px rgba(0,0,0,.4); }
+  .arcp.focus { box-shadow: var(--glow); }
+  input { background: rgba(0,0,0,.3); border-color: rgba(255,255,255,.1); border-radius: 12px; }
+
+  /* ===== themes (Settings → Display). Accent colour: --accent / --accent-d / --glow are set from JS (applyTheme) ===== */
+  .brand .logo { width: 30px; height: 30px; flex: none; filter: drop-shadow(0 4px 10px rgba(0,0,0,.35)); }
+  .brand .logo svg { width: 100%; height: 100%; display: block; }
+  .vlist.focus .row.sel { background: linear-gradient(90deg, var(--accent-d), var(--accent-dd)); }
+
+  /* OLED black: true black background, no glow halos */
+  :root[data-theme=oled] { --bg: #000; --panel: rgba(255,255,255,.04); --panel2: rgba(255,255,255,.08); }
+  :root[data-theme=oled] body, :root[data-theme=oled] html { background: #000; }
+
+  /* Light */
+  :root[data-theme=light] { --bg: #eef1f7; --panel: #ffffff; --panel2: #e6ebf5; --line: rgba(15,30,60,.08);
+    --text: #121a2b; --dim: #5d6b85; --amber: #c26a00; }
+  :root[data-theme=light] html, :root[data-theme=light] body { background: radial-gradient(900px 420px at 72% -12%, #dfe8ff 0%, rgba(223,232,255,0) 70%), #eef1f7; }
+  :root[data-theme=light] .col, :root[data-theme=light] .snav, :root[data-theme=light] .spane { box-shadow: 0 2px 10px rgba(20,40,90,.06); }
+  :root[data-theme=light] .row.sel { background: #e6ebf5; }
+  :root[data-theme=light] .vlist.focus .row.sel { background: linear-gradient(90deg, var(--accent-d), var(--accent-dd)); color: #fff; }
+  :root[data-theme=light] .vlist.focus .row.sel small { color: #fff; }
+  :root[data-theme=light] .row small { color: #b45f00; }
+  :root[data-theme=light] .lg, :root[data-theme=light] .dlogo, :root[data-theme=light] .dposter { background-color: #1b2436; }
+  :root[data-theme=light] .opt, :root[data-theme=light] .pl, :root[data-theme=light] .keys { background: #f3f6fb; }
+  :root[data-theme=light] .opt .val { color: #c26a00; }
+  :root[data-theme=light] .btn { background: #e6ebf5; color: #121a2b; }
+  :root[data-theme=light] .btn.pri { background: #dce6ff; color: #1d3f9e; }
+  :root[data-theme=light] .tabs .tab.on { background: #e1e7f3; }
+  :root[data-theme=light] .dlg { background: #fff; border-color: rgba(15,30,60,.1); }
+  :root[data-theme=light] .dlg p, :root[data-theme=light] .plot, :root[data-theme=light] .keys { color: #33405a; }
+  :root[data-theme=light] #toast { background: #1b2436; color: #fff; }
+  :root[data-theme=light] input { background: #f3f6fb; color: #121a2b; border-color: rgba(15,30,60,.15); }
+  :root[data-theme=light] .prog .p { border-color: rgba(15,30,60,.08); }
+  :root[data-theme=light] .rp { background: rgba(15,30,60,.12); }
+  :root[data-theme=light] #modal { background: rgba(230,236,247,.75); }
+
+  /* pickers in Settings → Display */
+  .picker { display: flex; flex-wrap: wrap; gap: 10px; padding: 6px 2px 4px; }
+  .ic { width: 92px; padding: 10px 6px 8px; border-radius: 14px; text-align: center; cursor: pointer; background: var(--panel); font-size: 12px; font-weight: 700; color: var(--dim); }
+  .ic svg { width: 54px; height: 54px; display: block; margin: 0 auto 6px; }
+  .ic.on { color: var(--text); box-shadow: inset 0 0 0 2px var(--accent); }
+  .ic.focus { background: var(--accent-d); color: #fff; box-shadow: var(--glow); }
+  .swatches { display: flex; flex-wrap: wrap; gap: 8px; padding: 8px 2px 2px; }
+  .swc { display: flex; align-items: center; gap: 7px; padding: 6px 12px 6px 7px; border-radius: 999px; background: var(--panel); font-size: 12px; font-weight: 700; color: var(--dim); cursor: pointer; }
+  .swc i { display: block; flex: none; width: 20px; height: 20px; border-radius: 50%; box-shadow: inset 0 0 0 2px rgba(255,255,255,.25); }
+  .swc.on { color: var(--text); box-shadow: inset 0 0 0 2px var(--accent); }
+  :root[data-theme] .swc.focus { background: var(--accent-d); color: #fff; box-shadow: var(--glow); }
+  [dir=rtl] .swc { padding: 6px 7px 6px 12px; }
+  .pickrow { padding: 10px 12px 12px; border-radius: 12px; background: rgba(255,255,255,.035); margin-bottom: 6px; }
+  :root[data-theme=light] .pickrow { background: #f3f6fb; }
+  .pickrow small { color: var(--dim); display: block; font-size: 12px; }
+
+  /* ===== readability: whatever has the focus is the accent's deep shade with white text, in every theme
+     (the :root prefix outranks the light theme's plain-background rules, which used to win and leave white on white) ===== */
+  :root[data-theme] .tabs .tab.focus, :root[data-theme] .btn.focus, :root[data-theme] .opt.focus, :root[data-theme] .pl.focus, :root[data-theme] .sn.focus, :root[data-theme] .arcp.focus, :root[data-theme] .ic.focus {
+    background: var(--accent-d); color: #fff; }
+  :root[data-theme] .opt.focus small, :root[data-theme] .opt.focus .val, :root[data-theme] .pl.focus small, :root[data-theme] .arcp.focus .t, :root[data-theme] .arcp.focus em,
+  :root[data-theme] .vlist.focus .row.sel small, :root[data-theme] .vlist.focus .row.sel .num, :root[data-theme] .vlist.focus .row.sel .ct,
+  :root[data-theme] .vlist.focus .row.sel .star, :root[data-theme] .vlist.focus .row.sel b, :root[data-theme] .vlist.focus .row.sel .nm { color: #fff; }
+  :root[data-theme] .arcp.later.focus .t, :root[data-theme] .arcp.later.focus .ti { opacity: 1; }
+  /* light: deeper amber and grey so small text passes 4.5:1 on white */
+  :root[data-theme=light] { --dim: #4f5d76; --amber: #9a5300; }
+  :root[data-theme=light] .tabs .tab { color: #46536b; }
+  :root[data-theme=light] .tabs .tab.on { color: #121a2b; }
+  :root[data-theme=light] .opt .val, :root[data-theme=light] .row .star, :root[data-theme=light] .row small, :root[data-theme=light] .prog .p.now .t { color: #9a5300; }
+  :root[data-theme=light] .rp i { background: #c26a00; }
+
+  /* ===== right to left (Hebrew). The layout mirrors by itself (flex + dir=rtl); these are the spots that don't:
+     names / programme titles carry dir="auto" (an English name would otherwise hug the left, far from its logo) ===== */
+  [dir=rtl] .row b, [dir=rtl] .row .nm, [dir=rtl] .row small, [dir=rtl] .prog .ti, [dir=rtl] .prog .de, [dir=rtl] .dname,
+  [dir=rtl] .plot, [dir=rtl] .arcp .ti, [dir=rtl] .pl .info b, [dir=rtl] .dlg h2 { text-align: right; }
+  [dir=rtl] .bar { right: auto; left: 0; }
+  [dir=rtl] .row { left: 6px; right: 0; }
+  [dir=rtl] .sn.on::before { left: auto; right: 0; }
+  [dir=rtl] .ar { margin-right: 0; margin-left: 4px; }
+  [dir=rtl] .rp { margin-left: auto; margin-right: 0; }
+  /* typed text (links, names) takes its own direction */
+  [dir=rtl] input { unicode-bidi: plaintext; text-align: right; }
+  [dir=rtl] input[dir=ltr] { text-align: left; }
+  [dir=rtl] .foot .hint { margin-right: 0 !important; margin-left: auto; }
+
+  /* the small choice window of a setting */
+  .dlg.small { width: 420px; }
+  /* the app's own keyboard (kbd.js) — over everything, bottom of the screen */
+  #kb { position: absolute; left: 0; right: 0; bottom: 0; z-index: 30; background: #202124; padding: 14px 120px 18px; box-shadow: 0 -8px 30px rgba(0,0,0,.5); }
+  .kb-text { font-size: 22px; min-height: 32px; padding: 4px 4px 6px; margin-bottom: 12px; color: #fff; border-bottom: 2px solid #8ab4f8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .kb-caret { display: inline-block; width: 2px; height: 22px; background: #8ab4f8; vertical-align: middle; margin: 0 1px; animation: kbBlink 1s steps(1) infinite; }
+  @keyframes kbBlink { 50% { opacity: 0; } }
+  .kb-ph { color: #80868b; }
+  .kb-title { color: #9aa0a6; font-size: 14px; margin: 0 0 8px; }
+  .kb-row { display: flex; gap: 6px; margin-bottom: 6px; justify-content: center; }
+  .kb-k { box-sizing: border-box; height: 44px; line-height: 44px; text-align: center; font-size: 20px; border-radius: 6px; background: #3c4043; color: #e8eaed; white-space: nowrap; overflow: hidden; }
+  .kb-k.fn { background: #2d2f31; font-size: 18px; color: #bdc1c6; }
+  .kb-k.on { color: #8ab4f8; }
+  .kb-k.sel { background: #e8eaed; color: #202124; }
+  :root[data-theme=light] #kb { background: #e8eaed; }
+  :root[data-theme=light] .kb-text { color: #202124; border-bottom-color: #1a73e8; }
+  :root[data-theme=light] .kb-k { background: #fff; color: #202124; }
+  :root[data-theme=light] .kb-k.fn { background: #d2d5d9; color: #3c4043; }
+  :root[data-theme=light] .kb-k.sel { background: #1a73e8; color: #fff; }
+  .choices { display: flex; flex-direction: column; gap: 4px; max-height: 300px; overflow-y: auto; scrollbar-width: none; }
+  /* Telegram: a channel's series (Settings → Content → Telegram) */
+  .tglist { max-height: 300px; overflow-y: auto; scrollbar-width: none; margin-bottom: 10px; }
+  .choices::-webkit-scrollbar { display: none; }
+  .choice { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 11px 14px; border-radius: 12px; cursor: pointer; font-weight: 600; font-size: 15px; }
+  .choice b { color: var(--accent); font-size: 16px; }
+  .qrbox { display: flex; gap: 22px; align-items: center; }
+  .qr svg { display: block; width: 210px; height: 210px; border-radius: 12px; background: #fff; }
+  .qrsteps { margin: 0; padding-inline-start: 20px; display: flex; flex-direction: column; gap: 10px; line-height: 1.45; }
+  .addg .addc { display: flex; flex-direction: column; gap: 3px; padding: 10px 12px; margin: 8px 0; border-radius: 12px; background: var(--panel2); }
+  .addg .addc span { color: var(--dim); font-size: 12.5px; line-height: 1.45; }
+  #wlogo svg { display: block; width: 112px; height: 112px; margin: 0 auto 18px; border-radius: 26px; box-shadow: 0 14px 40px rgba(0,0,0,.35); }
+  .choice .cn { font-style: normal; color: var(--dim); font-size: 12px; font-weight: 700; display: inline-block; width: 18px; font-variant-numeric: tabular-nums; }
+  .choice.focus .cn { color: #dfe7ff; }
+  .choice .def { color: var(--dim); font-size: 11.5px; font-weight: 600; margin-inline-start: 8px; }
+  .choice.focus .def { color: #dfe7ff; }
+  .sn .sc { font-style: normal; float: inline-end; min-width: 18px; padding: 0 5px; border-radius: 9px; background: var(--accent-d); color: #fff; font-size: 11px; line-height: 18px; text-align: center; margin-top: 1px; }
+  .sn.focus .sc { background: #fff; color: var(--accent-d); }
+  .opt .val .chg { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin-inline-end: 8px; vertical-align: 2px; }
+  .opt.focus .val .chg { background: #fff; }
+  .choice.on { background: var(--panel2); }
+  :root[data-theme] .choice.focus { background: var(--accent-d); color: #fff; box-shadow: var(--glow); }
+  :root[data-theme] .choice.focus b { color: #fff; }
+  :root[data-theme=light] .choice.on:not(.focus) { background: #e6ebf5; }
+  /* channel editing */
+  .row.hid > * { opacity: .45; }
+  .row.carry { outline: 2px dashed var(--amber); outline-offset: -2px; }
+  .row.carry::after { content: "▲▼"; margin-left: auto; color: var(--amber); font-size: 11px; letter-spacing: -1px; }
+  .vlist.focus .row.carry.sel::after { color: #fff; }
+  .editg .dname { color: var(--amber); }
+  :root[data-theme=light] .editg .dname, :root[data-theme=light] .row.carry::after { color: #a35a00; }
+  :root[data-theme=light] .row.carry { outline-color: #a35a00; }
+</style>
+</head>
+<body>
+<div id="tv">
+  <header>
+    <div class="brand"><span class="logo" id="logo"></span>Retro Antenna</div>
+    <nav class="tabs">
+      <div class="tab" data-f data-tab="live"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg><span data-i18n>Channels</span></div>
+      <div class="tab" data-f data-tab="movie"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 4v5M16 4v5"/></svg><span data-i18n>Movies</span></div>
+      <div class="tab" data-f data-tab="series"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M8 2l4 4 4-4"/></svg><span data-i18n>Content</span></div>
+      <div class="tab" data-f data-tab="fav"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.2 4.1 1 5.8-5.3-2.8-5.3 2.8 1-5.8-4.2-4.1 5.9-.9z"/></svg><span data-i18n>Favorites</span></div>
+      <div class="tab" data-f data-tab="settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg><span data-i18n>Settings</span></div>
+    </nav>
+    <div class="hright"><span id="clock"></span><span id="plname"></span></div>
+  </header>
+
+  <main id="browse">
+    <section class="col" id="cCats">
+      <div id="searchBox" hidden><input id="q" enterkeyhint="done" data-f data-i18n-ph="Search channels, movies, series…" placeholder="Search channels, movies, series…" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></div>
+      <h3><span id="catsTitle" data-i18n>Categories</span><span></span></h3>
+      <div id="cats"></div>
+    </section>
+    <section class="col" id="cItems">
+      <h3><span id="itemsTitle" data-i18n>Channels</span><span id="itemsCount"></span></h3>
+      <div id="items"></div>
+    </section>
+    <section class="col" id="cDetail"><div id="detail"></div></section>
+  </main>
+
+  <main id="welcome" hidden>
+    <div>
+      <div id="wlogo"></div>
+      <h1 data-i18n>Welcome to Retro Antenna</h1>
+      <p data-i18n>Add an M3U playlist link or an Xtream Codes login to start watching.</p>
+      <button class="btn pri" data-f data-act="addPl" data-i18n>+ Add playlist</button>
+      <button class="btn" data-f data-act="localOnly" data-i18n>Only my own videos</button>
+    </div>
+  </main>
+
+  <main id="settingsView" hidden><div id="settings"></div></main>
+
+  <div id="modal"><div class="dlg" id="dlg"></div></div>
+  <div id="toast"></div>
+</div>
+
+<script src="i18n.js"></script>
+<script src="logos.js"></script>
+<script src="qrcode.js"></script>
+<script src="kbd.js"></script>
+<script>
+'use strict';
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const NATIVE = !!window.Android;
+// ---------- language: i18n.js holds the translations, keyed by the English text (missing → English) ----------
+const UI_LANGS = [['en', 'English'], ['he', 'עברית'], ['es', 'Español'], ['pl', 'Polski'], ['ru', 'Русский'], ['sv', 'Svenska'], ['fr', 'Français'], ['el', 'Ελληνικά']];
+let LANG = 'en';
+/** t('Starts at {time}', { time }) → the text in the chosen language, with the values filled in */
+const t = (s, v) => {
+  let r = (window.I18N && I18N[LANG] && I18N[LANG][s]) || s;
+  if (v) for (const k in v) r = r.split('{' + k + '}').join(v[k]);
+  return r;
+};
+// languages written right to left get a mirrored layout automatically (Hebrew today; Arabic, Persian, Urdu if added)
+const RTL_LANGS = ['he', 'ar', 'fa', 'ur'];
+const isRtl = () => RTL_LANGS.includes(LANG);
+/** dates in the chosen language ("Tue 6/10" …) */
+const dayFmt = (time, opts) => { try { return new Date(time).toLocaleDateString(LANG === 'he' ? 'he-IL' : LANG, opts); } catch (e) { return new Date(time).toLocaleDateString('en-GB', opts); } };
+function applyLang() {
+  LANG = UI_LANGS.some((l) => l[0] === settings.lang) ? settings.lang : 'en';
+  document.documentElement.lang = LANG;
+  document.documentElement.dir = isRtl() ? 'rtl' : 'ltr';
+  document.querySelectorAll('[data-i18n]').forEach((el) => { el.dataset.i18n = el.dataset.i18n || el.textContent; el.textContent = t(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-ph]').forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
+}
+/** the TV's own language, when it's one of ours */
+const systemLang = () => { const l = (navigator.language || 'en').slice(0, 2).toLowerCase(); return l === 'iw' ? 'he' : UI_LANGS.some((x) => x[0] === l) ? l : 'en'; };
+const pad = (n) => String(n).padStart(2, '0');
+const hm = (t) => {
+  const d = new Date(t), h = d.getHours();
+  if (typeof settings !== 'undefined' && settings.clock === '12') return (h % 12 || 12) + ':' + pad(d.getMinutes()) + (h < 12 ? ' AM' : ' PM');
+  return pad(h) + ':' + pad(d.getMinutes());
+};
+const fmtDur = (ms) => { const s = Math.floor(ms / 1000), h = Math.floor(s / 3600), m = Math.floor(s / 60) % 60; return h ? `${h}:${pad(m)}:${pad(s % 60)}` : `${m}:${pad(s % 60)}`; };
+
+// ---------- storage ----------
+const store = {
+  get(k, d) { try { const v = localStorage.getItem('z.' + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem('z.' + k, JSON.stringify(v)); } catch (e) {} },
+};
+let dbp = null;
+function db() {
+  if (!dbp) dbp = new Promise((res, rej) => {
+    const r = indexedDB.open('zapper', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('kv');
+    r.onsuccess = () => res(r.result);
+    r.onerror = () => rej(r.error);
+  });
+  return dbp;
+}
+async function idbGet(k) { try { const d = await db(); return await new Promise((res) => { const q = d.transaction('kv').objectStore('kv').get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(null); }); } catch (e) { return null; } }
+async function idbPut(k, v) { try { const d = await db(); await new Promise((res) => { const t = d.transaction('kv', 'readwrite'); t.objectStore('kv').put(v, k); t.oncomplete = res; t.onerror = res; }); } catch (e) {} }
+async function idbDel(k) { try { const d = await db(); d.transaction('kv', 'readwrite').objectStore('kv').delete(k); } catch (e) {} }
+
+let playlists = store.get('playlists', []);
+const DEFAULTS = {
+  fmt: 'ts', autoNext: true, osd: 5, list: 10, up: 'prev', updown: 'browse', step: 10, text: 1, hints: true,
+  refresh: '12', epgRefresh: '6', openTab: 'live', startWith: 'cursor', sort: 'playlist', showNow: true, progress: true,
+  exitConfirm: true, buffer: 'balanced', audioLang: 'auto', subLang: 'off', clock: '24',
+  theme: 'dark', zapFx: true, icon: ZLOGO.def, lang: systemLang(),
+  // the PC's library server (tools/library-server.js) — series the TV has no room for (the TiVo) stream from it.
+  // If the PC is off it's simply skipped. The TV's own copy (Android.library()) wins over it.
+  libUrl: '', localScan: true,
+  kbd: 'app',   // text boxes: the app's own keyboard (kbd.js, every app language) or 'tv' (the system's)
+  skipIntro: 'button',
+  showContent: true,   // the Content tab (My library) — off for people who don't use it
+};
+let settings = Object.assign({}, DEFAULTS, store.get('settings', {}));
+// installs from before v6 had the home PC's library server on by default: they keep it (new installs start without)
+{ const sv = store.get('settings', null); if (sv && !('libUrl' in sv)) settings.libUrl = 'http://192.168.1.195:8793'; }
+const ONOFF = [[true, 'On'], [false, 'Off']];
+const LANGS = [['he', 'Hebrew'], ['en', 'English'], ['ru', 'Russian'], ['ar', 'Arabic'], ['fr', 'French']];
+// Settings sections; each row cycles through its values with OK. `sec` = the section it's shown in.
+const SECTIONS = [['playlists', 'Playlists'], ['startup', 'Start-up'], ['channels', 'Channels & guide'], ['content', 'Content'], ['player', 'Player'],
+  ['remote', 'Remote'], ['display', 'Display'], ['about', 'About & data']];
+const PREFS = [
+  { sec: 'playlists', k: 'refresh', label: 'Refresh the playlist', small: 'New channels and changes from your provider. The saved copy shows at once; the update comes in the background',
+    vals: [['start', 'Every time the app opens'], ['6', 'Every 6 hours'], ['12', 'Every 12 hours'], ['24', 'Once a day'], ['manual', 'Only when I ask']] },
+  { sec: 'playlists', k: 'epgRefresh', label: 'Refresh the programme guide', small: 'A full guide can be 20 MB — "every time" downloads it on each start',
+    vals: [['start', 'Every time the app opens'], ['6', 'Every 6 hours'], ['12', 'Every 12 hours'], ['24', 'Once a day']] },
+  { sec: 'startup', k: 'openTab', label: 'Open on', small: 'The tab you see when the app starts', vals: [['live', 'Channels'], ['fav', 'Favorites'], ['series', 'Content — continue watching'], ['last', 'Where I left off']] },
+  { sec: 'startup', k: 'startWith', label: 'Last channel watched', small: 'What happens with it when the app starts', vals: [['cursor', 'Cursor waits on it'], ['play', 'Play it right away'], ['first', 'Start at channel 1']] },
+  { sec: 'channels', k: 'sort', label: 'Channel order', small: 'Channel numbers follow this order', vals: [['playlist', 'As in the playlist'], ['az', 'A to Z'], ['custom', 'My order']] },
+  { sec: 'channels', k: 'showNow', label: 'Programme now, under each channel', small: 'From the programme guide', vals: ONOFF },
+  { sec: 'channels', k: 'progress', label: 'Progress bars', small: 'How much of the programme has passed', vals: ONOFF },
+  { sec: 'channels', k: 'exitConfirm', label: 'Ask before leaving the app', small: 'Press Back twice to leave the app', vals: ONOFF },
+  { sec: 'player', k: 'buffer', label: 'Stream', small: 'Fast start = less waiting; Stable = fewer stops on a weak connection',
+    vals: [['fast', 'Fast start'], ['balanced', 'Balanced'], ['stable', 'Stable (slow connection)']] },
+  { sec: 'player', k: 'zapFx', label: 'Channel change effect', small: 'A quick fade between channels and the number in the corner', vals: ONOFF },
+  { sec: 'player', k: 'audioLang', label: 'Preferred audio language', small: 'Used when a channel or movie has several', vals: [['auto', 'As broadcast'], ...LANGS] },
+  { sec: 'player', k: 'subLang', label: 'Subtitles', small: 'Turned on by themselves when there are some in this language', vals: [['off', 'Off'], ...LANGS] },
+  { sec: 'player', k: 'autoNext', label: 'Play the next episode by itself', small: 'Series', vals: ONOFF },
+  { sec: 'player', k: 'skipIntro', label: 'Opening song', small: 'Series in My library — found automatically', vals: [['button', 'Show a “Skip intro” button'], ['auto', 'Skip it by itself'], ['off', 'Play it']] },
+  { sec: 'player', k: 'osd', label: 'Info bar stays on screen', small: 'After changing channel or pressing ▶', vals: [[3, '3 sec'], [5, '5 sec'], [8, '8 sec'], [15, '15 sec']] },
+  { sec: 'player', k: 'list', label: 'Channel list in the player closes after', small: 'When no button is pressed', vals: [[10, '10 sec'], [20, '20 sec'], [40, '40 sec'], [0, 'Never']] },
+  { sec: 'remote', k: 'updown', label: '▲ ▼ while watching', small: 'CH+ / CH− always switch at once', vals: [['browse', 'Browse: see what’s on, OK to switch'], ['zap', 'Switch channel at once']] },
+  { sec: 'remote', k: 'up', label: '▲ goes to', small: 'In the player', vals: [['prev', 'Previous channel (like the list)'], ['next', 'Next channel']] },
+  { sec: 'remote', k: 'step', label: 'Movies: ◀ ▶ jump', small: 'Holding the button jumps 6× faster', vals: [[10, '10 sec'], [30, '30 sec'], [60, '1 min']] },
+  { sec: 'remote', k: 'hints', label: 'Remote hints on screen', small: 'The button guide at the bottom of the player', vals: ONOFF },
+  { sec: 'display', k: 'lang', label: 'Language', small: 'Menus, the player and dates', vals: UI_LANGS },
+  { sec: 'display', k: 'theme', label: 'Theme', small: 'Light and dark everywhere; OLED black is pure black', vals: [['dark', 'Dark'], ['light', 'Light'], ['oled', 'OLED black']] },
+  { sec: 'display', k: 'text', label: 'Text size', small: 'Everything on screen, lists and player', vals: [[1, 'Normal'], [1.15, 'Large'], [1.3, 'Extra large']] },
+  { sec: 'content', k: 'localScan', label: 'Videos on this TV and USB drives', small: 'Movies, Downloads and USB: a folder = a series, a video on its own = a movie', vals: ONOFF },
+  { sec: 'display', k: 'showContent', label: 'Content tab', small: 'Your own series and movies (My library). Off = hidden from the top bar', vals: ONOFF },
+  { sec: 'display', k: 'kbd', label: 'Keyboard', small: 'The app’s keyboard types in all its languages (🌐 to switch); the TV’s keyboard follows the TV’s settings', vals: [['app', 'The app’s keyboard'], ['tv', 'The TV’s keyboard']] },
+  { sec: 'display', k: 'clock', label: 'Clock', small: 'Top bar, guide and player', vals: [['24', '24 hours (18:30)'], ['12', '12 hours (6:30 PM)']] },
+];
+// ---------- look: logos (same drawings as the TV home-screen icons in res/drawable/icon_*.xml), themes, accent colours ----------
+// every icon = a shape × a colour (logos.js; tools/gen-logos.js makes the same icons for the TV home screen)
+const LOGOS = {};
+for (const [sk, s] of Object.entries(ZLOGO.shapes)) for (const [ck, c] of Object.entries(ZLOGO.colours)) LOGOS[sk + '_' + ck] = { shape: sk, colour: ck, name: s.name, cname: c.name, accent: c.accent, bg: c.bg };
+const logoOf = (k) => (LOGOS[k] ? k : LOGOS[ZLOGO.legacy[k]] ? ZLOGO.legacy[k] : ZLOGO.def);
+const logoSvg = (k) => { const l = LOGOS[logoOf(k)], s = ZLOGO.shapes[l.shape], c = ZLOGO.colours[l.colour];
+  return `<svg viewBox="0 0 48 48"><rect width="48" height="48" rx="11" fill="${c.bg}"/>${s.parts.map(([kind, d, role, w]) => kind === 'f'
+    ? `<path fill="${c[role]}" d="${d}"/>` : `<path fill="none" stroke="${c[role]}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" d="${d}"/>`).join('')}</svg>`; };
+// the app colour follows the chosen icon (one choice, one identity — Settings → Display → App icon)
+const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+const shade = (h, f) => '#' + rgb(h).map((v) => Math.min(255, Math.round(v * f)).toString(16).padStart(2, '0')).join('');
+const lumOf = (h) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; const [r, g, b] = rgb(h); return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+const accentOf = () => LOGOS[logoOf(settings.icon)].accent;
+function applyTheme() {
+  const root = document.documentElement, a = accentOf(), [r, g, b] = rgb(a);
+  root.dataset.theme = settings.theme;
+  root.style.setProperty('--accent', a);
+  // the fill behind white text (focused rows, buttons, tabs): the accent darkened just enough for white text to pass
+  // 4.6:1 contrast — every colour stays readable, the bright ones just get a deeper shade
+  let f = 1;
+  while (f > 0.3 && 1.05 / (lumOf(shade(a, f)) + 0.05) < 4.6) f -= 0.02;
+  root.style.setProperty('--accent-d', shade(a, f));
+  root.style.setProperty('--accent-dd', shade(a, f * 0.88));
+  root.style.setProperty('--accent2', shade(a, 1.2));
+  root.style.setProperty('--glow', settings.theme === 'oled' ? `0 0 0 2px rgba(${r},${g},${b},.8)` : `0 0 0 2px rgba(${r},${g},${b},.55), 0 8px 22px rgba(${r},${g},${b},.4)`);
+  $('logo').innerHTML = logoSvg(settings.icon);
+  $('wlogo').innerHTML = logoSvg(settings.icon);
+}
+// language names stay in their own language (someone lost in a language they can't read must find theirs)
+const prefLabel = (p) => { const l = (p.vals.find((v) => v[0] === settings[p.k]) || p.vals[0])[1]; return p.k === 'lang' ? l : t(l); };
+const playerPrefs = () => ({ updown: settings.updown, osd: settings.osd, list: settings.list, up: settings.up, step: settings.step, text: settings.text, hints: settings.hints,
+  lang: LANG, str: (LANG !== 'en' && window.I18N && I18N[LANG]) || {},
+  buffer: settings.buffer, zapFx: settings.zapFx, audioLang: settings.audioLang, subLang: settings.subLang, clock: settings.clock, skipIntro: settings.skipIntro,
+  accent: getComputedStyle(document.documentElement).getPropertyValue('--accent-d').trim() || '#3a74ff' });
+/** how old a saved copy may be (ms) for a "refresh every…" setting; "start" = only once per app start */
+const maxAge = (v) => (v === 'manual' ? Infinity : v === 'start' ? 0 : Number(v) * 3600e3);
+const activePl = () => playlists.find((p) => p.id === store.get('active')) || playlists[0] || null;
+
+// ---------- network (through the app: /proxy on the TV, serve.ps1 on a PC) ----------
+const px = (u, ua) => '/proxy?u=' + encodeURIComponent(u) + (ua ? '&ua=' + encodeURIComponent(ua) : '');
+async function get(u, ua, json) {
+  const r = await fetch(px(u, ua));
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return json ? r.json() : r.text();
+}
+
+// ---------- playlist loading ----------
+function normServer(s) {
+  s = s.trim().replace(/\/+$/, '').replace(/\/(player_api|get|xmltv)\.php.*$/i, '');
+  if (!/^https?:\/\//i.test(s)) s = 'http://' + s;
+  return s;
+}
+/** "http://host:8080/get.php?username=a&password=b&type=m3u_plus" is really an Xtream login */
+function xtreamFromUrl(u) {
+  try {
+    const x = new URL(u.trim());
+    if (/\/(get|player_api)\.php$/i.test(x.pathname) && x.searchParams.get('username') && x.searchParams.get('password'))
+      return { server: x.origin, user: x.searchParams.get('username'), pass: x.searchParams.get('password') };
+  } catch (e) {}
+  return null;
+}
+
+function kindOf(url) {
+  const u = url.toLowerCase().split('?')[0];
+  if (u.includes('/movie/')) return 'movie';
+  if (u.includes('/series/')) return 'series';
+  if (/\.(mp4|mkv|avi|mov|m4v|wmv|flv|webm)$/.test(u)) return 'movie';
+  return 'live';
+}
+
+function parseM3U(text) {
+  const out = { live: [], movie: [], series: [], epg: '' };
+  const head = text.slice(0, 2000).match(/(?:url-tvg|x-tvg-url)="([^"]+)"/i);
+  if (head) out.epg = head[1].split(',')[0].trim();
+  const hdr = text.slice(0, Math.min(2000, text.indexOf('#EXTINF') > 0 ? text.indexOf('#EXTINF') : 2000));
+  const hv = (k) => { const m = hdr.match(new RegExp(k + '="([^"]*)"', 'i')); return m ? m[1] : ''; };
+  const defCu = { x: hv('catchup-type') || hv('catchup'), cd: hv('catchup-days'), cs: hv('catchup-source') };
+  let cur = null, grp = '', ua = '';
+  const lines = text.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    const ln = lines[i].trim();
+    if (!ln) continue;
+    if (ln.startsWith('#EXTINF')) {
+      cur = {};
+      const re = /([\w-]+)="([^"]*)"/g;
+      let m, lastQ = ln.lastIndexOf('"');
+      while ((m = re.exec(ln))) cur[m[1].toLowerCase()] = m[2];
+      const comma = ln.indexOf(',', lastQ > 0 ? lastQ : 8);
+      cur.name = (comma >= 0 ? ln.slice(comma + 1) : '').trim() || cur['tvg-name'] || 'Channel';
+      grp = '';
+    } else if (ln.startsWith('#EXTGRP:')) grp = ln.slice(8).trim();
+    else if (ln.startsWith('#EXTVLCOPT:http-user-agent=')) ua = ln.slice(27).trim();
+    else if (ln[0] !== '#' && cur) {
+      const t = kindOf(ln);
+      const it = { n: cur.name, u: ln, l: cur['tvg-logo'] || '', e: cur['tvg-id'] || cur['tvg-name'] || '', c: cur['group-title'] || grp || 'Other', t: t === 'series' ? 'movie' : t };
+      if (ua) it.a = ua;
+      // catch-up (archive): type, days, source template — per channel, else from the #EXTM3U header
+      if (t === 'live') {
+        const x = cur['catchup-type'] || cur.catchup || defCu.x, cd = Number(cur['catchup-days'] || cur['timeshift'] || defCu.cd || 0);
+        if (x && cd > 0) { it.x = x.toLowerCase(); it.cd = cd; const cs = cur['catchup-source'] || defCu.cs; if (cs) it.cs = cs; }
+      }
+      out[t === 'series' ? 'series' : t].push(it);
+      cur = null; ua = '';
+    }
+  }
+  // m3u "series" are single episodes; they browse like movies under their group
+  out.movie.push(...out.series);
+  out.series = [];
+  return out;
+}
+
+function catsFrom(items, names) {
+  const map = new Map();
+  for (const it of items) map.set(it.c, (map.get(it.c) || 0) + 1);
+  const cats = [{ id: '*', name: 'All', count: items.length }];
+  if (names) { for (const c of names) if (map.has(c.id)) cats.push({ id: c.id, name: c.name, count: map.get(c.id) }); }
+  else for (const [id, count] of map) cats.push({ id, name: id, count });
+  return cats;
+}
+
+async function loadM3U(pl, say) {
+  say(t('Downloading playlist…'));
+  const text = await get(pl.url, pl.ua);
+  if (!/#EXTM3U|#EXTINF/i.test(text.slice(0, 5000))) throw new Error(t("That link didn't return an M3U playlist"));
+  say(t('Reading playlist…'));
+  const p = parseM3U(text);
+  const C = { at: Date.now(), epg: pl.epg || p.epg };
+  for (const t of ['live', 'movie', 'series']) C[t] = { items: p[t], cats: catsFrom(p[t]) };
+  return C;
+}
+
+function xurl(pl, action, extra) {
+  return `${pl.server}/player_api.php?username=${encodeURIComponent(pl.user)}&password=${encodeURIComponent(pl.pass)}` + (action ? '&action=' + action : '') + (extra || '');
+}
+async function loadXtream(pl, say) {
+  say(t('Signing in…'));
+  const auth = await get(xurl(pl), pl.ua, true).catch(() => { throw new Error(t("Can't reach the server")); });
+  if (!auth || !auth.user_info || String(auth.user_info.auth) !== '1') throw new Error(t('Wrong username or password'));
+  say(t('Loading channels, movies and series…'));
+  const [lc, ls, vc, vs, sc, ss] = await Promise.all(['get_live_categories', 'get_live_streams', 'get_vod_categories', 'get_vod_streams', 'get_series_categories', 'get_series']
+    .map((a) => get(xurl(pl, a), pl.ua, true).catch(() => [])));
+  const base = (k) => `${pl.server}/${k}/${encodeURIComponent(pl.user)}/${encodeURIComponent(pl.pass)}/`;
+  const cn = (a) => (Array.isArray(a) ? a : []).map((c) => ({ id: String(c.category_id), name: c.category_name }));
+  const arr = (a) => (Array.isArray(a) ? a : []);
+  const live = arr(ls).map((s) => ({ n: s.name, s: String(s.stream_id), u: base('live') + s.stream_id + '.' + (pl.fmt || settings.fmt), l: s.stream_icon || '', e: s.epg_channel_id || '', c: String(s.category_id), t: 'live' }));
+  const movie = arr(vs).map((s) => ({ n: s.name, s: String(s.stream_id), u: base('movie') + s.stream_id + '.' + (s.container_extension || 'mp4'), l: s.stream_icon || '', c: String(s.category_id), r: s.rating || '', t: 'movie' }));
+  const series = arr(ss).map((s) => ({ n: s.name, s: String(s.series_id), u: 'series:' + s.series_id, l: s.cover || '', c: String(s.category_id), r: s.rating || '', p: s.plot || '', g: s.genre || '', y: s.releaseDate || s.release_date || '', t: 'series' }));
+  const ui = auth.user_info;
+  return {
+    at: Date.now(), epg: pl.epg || '',
+    info: { exp: ui.exp_date ? Number(ui.exp_date) * 1000 : 0, max: ui.max_connections, status: ui.status },
+    live: { items: live, cats: catsFrom(live, cn(lc)) }, movie: { items: movie, cats: catsFrom(movie, cn(vc)) }, series: { items: series, cats: catsFrom(series, cn(sc)) },
+  };
+}
+
+// bump when the parsed catalog gains fields, so saved catalogs are read again
+const CAT_V = 2;
+let C = null;           // catalog of the active playlist
+let loading = false;
+async function loadCatalog(force) {
+  const pl = activePl();
+  C = null; memo.clear();
+  if (!pl) { render(); return; }
+  // "Only my own videos": nothing to download — an empty catalog that the library (phone / TV / USB) fills
+  if (pl.type === 'local') { const none = () => ({ items: [], cats: [] }); C = { at: Date.now(), live: none(), movie: none(), series: none() }; afterLoad(pl); return; }
+  $('plname').textContent = pl.name;
+  if (!force) {
+    // reading the saved copy takes a moment on a TV: "Loading…" meanwhile, not an empty or error screen
+    loading = true;
+    const cached = await idbGet('cat:' + pl.id);
+    loading = false;
+    if (cached && cached.v === CAT_V) {
+      // the saved copy shows at once; if the "Refresh the playlist" setting says it's due, the update comes in the background
+      C = cached; afterLoad(pl);
+      if (refreshDue(cached)) refreshInBackground(pl);
+      return;
+    }
+  }
+  loading = true; render();
+  try {
+    const say = (m) => { loadingMsg = m; if (S.tab !== 'settings') renderDetailLoading(); };
+    C = pl.type === 'xtream' ? await loadXtream(pl, say) : await loadM3U(pl, say);
+    refreshedThisStart = true;
+    C.v = CAT_V;
+    await idbPut('cat:' + pl.id, C);
+    toast(`${pl.name}: ${t('{a} channels · {b} movies · {c} series', { a: C.live.items.length, b: C.movie.items.length, c: C.series.items.length })}`);
+  } catch (e) {
+    toast(t('Playlist error: {e}', { e: e.message }), 5000);
+    const cached = await idbGet('cat:' + pl.id);
+    if (cached) C = cached;
+  }
+  loading = false;
+  if (C) afterLoad(pl); else render();
+}
+let loadingMsg = '';
+let refreshedThisStart = false, lastRefreshError = '';
+const refreshDue = (cat) => (settings.refresh === 'start' ? !refreshedThisStart : Date.now() - cat.at > maxAge(settings.refresh));
+/** Download the playlist again without blanking the screen; the lists swap to the new copy when it's ready. */
+async function refreshInBackground(pl) {
+  refreshedThisStart = true;
+  if (pl.type === 'local') { await loadLibrary(); return true; }   // nothing to download: a fresh look at the videos
+  try {
+    const fresh = pl.type === 'xtream' ? await loadXtream(pl, () => {}) : await loadM3U(pl, () => {});
+    fresh.v = CAT_V;
+    await idbPut('cat:' + pl.id, fresh);
+    if ((activePl() || {}).id !== pl.id) return;
+    const count = (c) => (c ? c.live.items.length + c.movie.items.length + c.series.items.length : 0);
+    const diff = count(fresh) - count(C), keep = itemsL && itemsL.cur ? itemsL.cur.u : null;
+    C = fresh; memo.clear();
+    afterLoad(pl);
+    if (keep && S.tab !== 'settings') { const i = itemsL.items.findIndex((x) => x.u === keep); if (i >= 0) itemsL.select(i); }
+    if (diff) toast(diff > 0 ? t('Playlist updated: {n} new', { n: diff }) : t('Playlist updated: {n} removed', { n: -diff }));
+    return true;
+  } catch (e) { lastRefreshError = e.message; return false; }   // the saved copy stays; the next due time tries again
+}
+// the TV is often left on for days: check every 30 minutes whether a refresh is due
+setInterval(() => { const pl = activePl(); if (pl && C && settings.refresh !== 'start' && refreshDue(C)) refreshInBackground(pl); }, 30 * 60e3);
+/** On opening the app: the cursor waits on the channel watched last, so one OK carries on watching. */
+/** opening on Content: the cursor waits on the first "Continue watching" episode — one OK and it plays */
+function toContinue() {
+  if (S.tab !== 'series' || S.series || !catsL.items.length || catsL.items[0].id !== CONT_CAT) return;
+  if (catsL.idx !== 0) { catsL.select(0); flushCat(); }
+  if (!itemsL.items.length) return;
+  itemsL.select(0);
+  flushItem();
+  focus(itemsL.el);
+  toast(t('OK — continue watching {name}', { name: '<b>' + esc(itemsL.cur.n) + '</b>' }), 3500);
+}
+function toLastChannel() {
+  const u = store.get('last.' + (activePl() || {}).id);
+  if (!u || S.tab !== 'live' || !C || settings.startWith === 'first') return;
+  if (catsL.idx !== 0) { catsL.select(0); flushCat(); }       // "All"
+  const i = itemsL.items.findIndex((x) => x.u === u);
+  if (i < 0) return;
+  itemsL.select(i);
+  flushItem();
+  focus(itemsL.el);
+  if (settings.startWith === 'play') play(itemsL.cur, 0);
+  else toast(t('OK — continue watching {name}', { name: '<b>' + esc(itemsL.cur.n) + '</b>' }), 3500);
+}
+function afterLoad(pl) {
+  if (NATIVE) Android.setSource(JSON.stringify({ type: pl.type, server: pl.server || '', user: pl.user || '', pass: pl.pass || '', epg: C.epg || '', ua: pl.ua || '',
+    ids: pl.type === 'm3u' ? [...new Set(C.live.items.map((x) => x.e).filter(Boolean))] : [],
+    epgAge: settings.epgRefresh === 'start' ? 0 : Number(settings.epgRefresh) * 3600e3 }));
+  followMovedLinks(pl);
+  mergeLib();
+  render();
+}
+/** A provider can move its channels to another server (same path, new host — e.g. bethoven → chopin.af-stream.com).
+ *  Favorites, recent, the last channel, "My order", hidden channels and resume points keep whole links, so they'd keep
+ *  playing the old server: a link the catalog no longer has, whose path is in the catalog on another host, takes the new link. */
+function followMovedLinks(pl) {
+  if (!C || !C.live) return;
+  const tail = (u) => String(u).replace(/^https?:\/\/[^\/]+/i, '');
+  const now = new Set(), byTail = new Map();
+  for (const t of ['live', 'movie']) for (const x of (C[t] || { items: [] }).items) {
+    now.add(x.u);
+    const k = tail(x.u);
+    if (k !== x.u && !byTail.has(k)) byTail.set(k, x.u);
+  }
+  let n = 0;
+  const fx = (u) => { if (typeof u !== 'string' || now.has(u)) return u; const v = byTail.get(tail(u)); if (v) { n++; return v; } return u; };
+  const id = pl.id, out = {};
+  for (const k of ['fav.' + id, 'recent.' + id]) { const a = store.get(k, null); if (Array.isArray(a)) out[k] = a.map((x) => (x && x.u ? { ...x, u: fx(x.u) } : x)); }
+  const last = store.get('last.' + id, null);
+  if (last) out['last.' + id] = fx(last);
+  const e = store.get('edit.' + id, null);
+  if (e) out['edit.' + id] = { ...e, hide: (e.hide || []).map(fx), order: (e.order || []).map(fx) };
+  for (const k of ['pos', 'seen']) { const m = store.get(k, null); if (m) { const o = {}; for (const [u, v] of Object.entries(m)) o[fx(u)] = v; out[k] = o; } }
+  if (!n) return;
+  for (const [k, v] of Object.entries(out)) store.set(k, v);
+  editVer++; memo.clear();
+}
+
+// ---------- favorites / recent / resume ----------
+const favKey = () => 'fav.' + (activePl() || {}).id;
+const recKey = () => 'recent.' + (activePl() || {}).id;
+const favs = () => store.get(favKey(), []);
+const isFav = (it) => favs().some((f) => f.u === it.u);
+function toggleFav(it) {
+  let f = favs();
+  if (f.some((x) => x.u === it.u)) { f = f.filter((x) => x.u !== it.u); toast(t('Removed from favorites')); }
+  else { f.unshift(slim(it)); toast(t('★ Added to favorites')); }
+  store.set(favKey(), f);
+  memo.clear();
+  refreshLists();
+}
+const slim = (it) => { const o = {}; for (const k of ['n', 'u', 'l', 'e', 's', 't', 'r', 'p', 'a', 'sn', 'c', 'x', 'cd', 'cs']) if (it[k] != null && it[k] !== '') o[k] = it[k]; return o; };
+function addRecent(it) {
+  const r = store.get(recKey(), []).filter((x) => x.u !== it.u);
+  r.unshift(slim(it));
+  store.set(recKey(), r.slice(0, 40));
+}
+const positions = () => store.get('pos', {});
+// watched episodes: link → when. Marked by the player when the end credits start / the episode ends, or by hand (details)
+const seenMap = () => store.get('seen', {});
+const isSeen = (it) => !!seenMap()[it.u];
+function setSeen(us, on) {
+  const s = seenMap(), p = positions();
+  for (const u of us) { if (on) { s[u] = Date.now(); delete p[u]; } else delete s[u]; }
+  const keys = Object.keys(s);
+  if (keys.length > 3000) keys.sort((a, b) => s[a] - s[b]).slice(0, keys.length - 3000).forEach((k) => delete s[k]);
+  store.set('seen', s); store.set('pos', p);
+}
+function savePos(u, pos, dur) {
+  const p = positions();
+  if (dur > 0 && pos > 30000 && pos < dur - 90000) p[u] = { pos, dur, at: Date.now() }; else delete p[u];
+  const keys = Object.keys(p);
+  if (keys.length > 300) keys.sort((a, b) => p[a].at - p[b].at).slice(0, keys.length - 300).forEach((k) => delete p[k]);
+  store.set('pos', p);
+}
+
+// ---------- channel editing: hidden channels / categories and "My order" (per playlist) ----------
+// order = every channel's link in the order chosen (new channels from a refresh go to the end); numbers follow the visible list
+const editKey = () => 'edit.' + (activePl() || {}).id;
+const getEdit = () => Object.assign({ hide: [], hideCat: [], order: [], catOrder: [] }, store.get(editKey(), {}));
+let editVer = 0;
+function saveEdit(e) { store.set(editKey(), e); editVer++; memo.clear(); }
+const byName = (a, b) => a.n.localeCompare(b.n, undefined, { numeric: true, sensitivity: 'base' });
+/** all live channels as the list shows them: hidden ones left out (kept, dimmed, while editing), in the "Channel order" */
+function liveAll(withHidden) {
+  if (!C) return [];
+  const k = 'all:' + settings.sort + ':' + editVer + ':' + !!withHidden;
+  if (memo.has(k)) return memo.get(k);
+  const e = getEdit(), hide = new Set(e.hide), hc = new Set(e.hideCat);
+  let l = withHidden ? C.live.items : C.live.items.filter((x) => !hide.has(x.u) && !hc.has(x.c));
+  if (settings.sort === 'az') l = [...l].sort(byName);
+  else if (settings.sort === 'custom' && e.order.length) {
+    const pos = new Map(e.order.map((u, i) => [u, i]));
+    const at = (x) => (pos.has(x.u) ? pos.get(x.u) : 1e9);
+    l = [...l].sort((a, b) => at(a) - at(b));
+  }
+  memo.set(k, l);
+  return l;
+}
+/** a channel's number: its place in the visible list (the same number in every category and in the player) */
+function numOf(it) {
+  const k = 'num:' + settings.sort + ':' + editVer;
+  if (!memo.has(k)) memo.set(k, new Map(liveAll(false).map((x, i) => [x.u, i + 1])));
+  return memo.get(k).get(it.u) || 0;
+}
+const isHidden = (it) => { const e = getEdit(); return e.hide.includes(it.u) || e.hideCat.includes(it.c); };
+function liveCats(withHidden) {
+  const k = 'cats:' + editVer + ':' + !!withHidden + ':' + settings.sort;
+  if (memo.has(k)) return memo.get(k);
+  const e = getEdit(), hc = new Set(e.hideCat), pos = new Map(e.catOrder.map((id, i) => [id, i]));
+  const counts = new Map(), list = liveAll(withHidden);
+  for (const x of list) counts.set(x.c, (counts.get(x.c) || 0) + 1);
+  const at = (c) => (pos.has(c.id) ? pos.get(c.id) : 1e9);
+  const cats = C.live.cats.filter((c) => c.id !== '*' && (withHidden || !hc.has(c.id))).sort((a, b) => at(a) - at(b))
+    .map((c) => ({ ...c, count: counts.get(c.id) || 0 }));
+  const r = [{ id: '*', name: 'All', count: list.length }, ...cats];
+  memo.set(k, r);
+  return r;
+}
+/** moves a channel in "My order" to just before `before` (null = to the end); turns "My order" on */
+function placeChannel(it, before) {
+  const e = getEdit(), full = liveAll(true).map((x) => x.u).filter((u) => u !== it.u);
+  const i = before ? full.indexOf(before.u) : -1;
+  full.splice(i < 0 ? full.length : i, 0, it.u);
+  e.order = full;
+  if (settings.sort !== 'custom') { settings.sort = 'custom'; store.set('settings', settings); toast(t('Channel order: My order')); }
+  saveEdit(e);
+}
+
+// ---------- EPG (asked from the app; empty in the PC preview) ----------
+const epgCache = new Map();  // "e|s" -> {at, list:[[start, end, title, desc]]}
+const ek = (it) => (it.e || '') + '|' + (it.s || '');
+function epgNow(it) {
+  const c = epgCache.get(ek(it));
+  if (!c) return null;
+  const now = Date.now();
+  return c.list.find((p) => p[0] <= now && p[1] > now) || null;
+}
+let epgTimer = 0;
+// requests made within 250ms are merged (the visible rows + the selected channel's details), none is dropped
+let epgWant = new Set(), epgMax = 3;
+function wantEpg(items, max) {
+  items.forEach((it) => epgWant.add(it));
+  epgMax = Math.max(epgMax, max || 3);
+  clearTimeout(epgTimer);
+  epgTimer = setTimeout(async () => {
+    items = [...epgWant]; max = epgMax;
+    epgWant = new Set(); epgMax = 3;
+    const need = items.filter((it) => it && it.t === 'live' && (it.e || it.s)).filter((it) => {
+      // a short list is asked again with a bigger max only once (it used to loop forever: details → ask → redraw → details…)
+      const c = epgCache.get(ek(it)); return !c || Date.now() - c.at > 10 * 60e3 || (c.list.length < 3 && max > (c.m || 3));
+    });
+    if (!need.length || !NATIVE) return;
+    try {
+      const r = await (await fetch('/epg?max=' + (max || 3) + '&ids=' + need.map((x) => encodeURIComponent(x.e || '')).join(',') + '&sids=' + need.map((x) => x.s || '').join(','))).json();
+      // while the guide is still loading, empty answers are asked again in 3.5s instead of 10 min
+      const st = String(r._status || ''), pending = st.startsWith('loading') || (st === '' && performance.now() < 30e3);
+      let changed = false;
+      for (const k in r) if (k[0] !== '_') {
+        const old = epgCache.get(k);
+        if (!old || JSON.stringify(old.list) !== JSON.stringify(r[k])) changed = true;
+        epgCache.set(k, { at: pending && !r[k].length ? Date.now() - 10 * 60e3 + 3e3 : Date.now(), list: r[k], m: max });
+      }
+      if (pending) setTimeout(() => wantEpg(itemsL.visibleItems()), 3500);
+      // redraw only when the guide actually changed — empty "still loading" answers made the list jump every few seconds
+      if (!changed) return;
+      refreshLists();
+      if (S.tab !== 'settings') renderDetail();
+    } catch (e) {}
+  }, 250);
+}
+
+// ---------- virtual list: only the visible rows exist in the DOM ----------
+/** editing: hidden rows dimmed, the one being moved marked */
+const rowCls = (x) => (x && x.t === 'episode' && isSeen(x) && !positions()[x.u] ? 'watched' : !x ? '' : (carry && (carry.it === x || (x.u && carry.it.u === x.u)) ? 'carry ' : '') + (!S.edit ? '' : x.u ? (isHidden(x) ? 'hid' : '') : x.id !== '*' && getEdit().hideCat.includes(x.id) ? 'hid' : ''));
+class VList {
+  constructor(el, rowH, renderRow) {
+    this.el = el; this.rowH = rowH; this.renderRow = renderRow; this.items = []; this.idx = 0; this.top = 0; this.rows = new Map();
+    el.className = 'vlist'; el.innerHTML = ''; el.vlist = this; el.dataset.f = '';
+    this.inner = document.createElement('div'); this.inner.className = 'vinner'; el.appendChild(this.inner);
+    this.bar = document.createElement('div'); this.bar.className = 'bar'; el.appendChild(this.bar);
+    this.emptyText = '';
+  }
+  set(items, idx) {
+    this.items = items || [];
+    this.idx = Math.max(0, Math.min(idx || 0, this.items.length - 1));
+    this.top = Math.max(0, this.idx - 2);
+    this.clear(); this.draw();
+  }
+  clear() { this.rows.forEach((r) => r.remove()); this.rows.clear(); }
+  get cur() { return this.items[this.idx]; }
+  visible() { return Math.max(1, Math.floor(this.el.clientHeight / this.rowH)); }
+  draw() {
+    const n = this.visible(), len = this.items.length;
+    if (!len) { this.inner.innerHTML = this.emptyText ? `<div class="empty">${this.emptyText}</div>` : ''; this.bar.style.height = 0; this.rows.clear(); return; }
+    if (this.inner.querySelector('.empty')) this.inner.innerHTML = '';
+    if (this.idx < this.top + 1) this.top = this.idx - 1;
+    if (this.idx > this.top + n - 2) this.top = this.idx - n + 2;
+    this.top = Math.max(0, Math.min(this.top, len - n));
+    const from = this.top, to = Math.min(len, this.top + n + 1);
+    for (const [i, r] of this.rows) if (i < from || i >= to) { r.remove(); this.rows.delete(i); }
+    for (let i = from; i < to; i++) {
+      let r = this.rows.get(i);
+      if (!r) {
+        r = document.createElement('div'); r.className = 'row ' + rowCls(this.items[i]); r.style.height = this.rowH - 2 + 'px';
+        r.innerHTML = this.renderRow(this.items[i], i); r.dataset.i = i;
+        this.inner.appendChild(r); this.rows.set(i, r);
+      }
+      r.style.transform = `translateY(${(i - this.top) * this.rowH}px)`;
+      r.classList.toggle('sel', i === this.idx);
+    }
+    if (len > n) {
+      const h = this.el.clientHeight;
+      this.bar.style.height = Math.max(20, h * n / len) + 'px';
+      this.bar.style.top = (h - Math.max(20, h * n / len)) * this.top / (len - n) + 'px';
+    } else this.bar.style.height = 0;
+  }
+  rerender() { for (const [i, r] of this.rows) { r.innerHTML = this.renderRow(this.items[i], i); r.className = 'row ' + rowCls(this.items[i]) + (i === this.idx ? ' sel' : ''); } }
+  /** new items, same scroll position (editing: the list changes under the cursor) */
+  keep(items, idx) { this.items = items || []; this.idx = Math.max(0, Math.min(idx, this.items.length - 1)); this.clear(); this.draw(); }
+  move(d) {
+    const len = this.items.length;
+    if (!len) return false;
+    let j = this.idx + d;
+    if (j < 0 || j >= len) { if (Math.abs(d) === 1) return false; j = Math.max(0, Math.min(len - 1, j)); }
+    if (j === this.idx) return Math.abs(d) > 1;
+    this.idx = j; this.draw();
+    if (this.onMove) this.onMove(this.cur, j);
+    return true;
+  }
+  select(i) { if (i >= 0 && i < this.items.length) { this.idx = i; this.draw(); if (this.onMove) this.onMove(this.cur, i); } }
+  rect() { const r = this.rows.get(this.idx); return (r || this.el).getBoundingClientRect(); }
+  visibleItems() { return this.items.slice(this.top, this.top + this.visible() + 1); }
+}
+
+// ---------- rows ----------
+// (no \p{L} here: older TV WebViews can't parse it, and a parse error would stop the whole page)
+const initials = (n) => esc((n || '?').replace(/[!-\/:-@\[-`{-~]/g, '').trim().split(/\s+/).slice(0, 2).map((w) => w[0] || '').join('').toUpperCase() || '?');
+const img = (u) => (u ? `background-image:url("${esc(u).replace(/"/g, '%22')}")` : '');
+function itemRow(it, i) {
+  const star = isFav(it) ? '<span class="star">★</span>' : '';
+  if (it.t === 'live') {
+    const now = epgNow(it);
+    return `<span class="num">${S.tab === 'live' ? numOf(it) || '—' : S.tab === 'fav' ? numOf(it) || '' : ''}</span><span class="lg" style='${img(it.l)}'>${it.l ? '' : initials(it.n)}</span>`
+      + `<span class="tx"><b dir="auto">${esc(it.n)}</b>${S.edit ? (isHidden(it) ? `<small class="dim">${t('Hidden')}</small>` : '') : settings.showNow ? `<small dir="auto">${now ? esc(now[2]) : ''}</small>` : ''}`
+      + `${now && settings.showNow && settings.progress ? `<i class="rp"><i style="width:${Math.round(100 * (Date.now() - now[0]) / (now[1] - now[0]))}%"></i></i>` : ''}</span>${star}`;
+  }
+  if (it.t === 'episode') {
+    const p = positions()[it.u], seen = isSeen(it);
+    // watched → ✓; started → how far, with a progress bar
+    return `<span class="num">${it.en || i + 1}</span><span class="tx"><b dir="auto">${esc(it.n)}</b><small class="dim">${p ? t('Watched to {time}', { time: fmtDur(p.pos) }) : seen ? t('Watched') : esc(it.d || '')}</small>`
+      + `${p && p.dur ? `<i class="rp"><i style="width:${Math.round(100 * p.pos / p.dur)}%"></i></i>` : ''}</span>${seen && !p ? '<span class="seen">✓</span>' : ''}`;
+  }
+  const p = positions()[it.u];
+  // a library series: how many episodes watched, with a bar
+  const lp = it.lib ? libProgress(it.n) : null;
+  const sub = [it.r && Number(it.r) > 0 ? '★ ' + Number(it.r).toFixed(1) : '', p ? t('Resume {time}', { time: fmtDur(p.pos) }) : '',
+    lp ? t('{a}/{b} watched', { a: lp.seen, b: lp.total }) : it.t === 'series' ? t('Series') : ''].filter(Boolean).join(' · ');
+  return `<span class="pst" style='${img(it.l)}'></span><span class="tx"><b dir="auto">${esc(it.n)}</b><small class="dim">${esc(sub)}</small>`
+    + `${lp && lp.seen && lp.seen < lp.total ? `<i class="rp"><i style="width:${Math.round(100 * lp.seen / lp.total)}%"></i></i>` : ''}</span>${lp && lp.seen >= lp.total ? '<span class="seen">✓</span>' : ''}${star}`;
+}
+const catRow = (c) => `<span class="nm" dir="auto">${esc(c.id === '*' ? t('All') : c.name)}${S.edit && c.id !== '*' && getEdit().hideCat.includes(c.id) ? ' · ' + t('Hidden') : ''}</span><span class="ct">${c.count == null ? '' : c.count}</span>`;
+
+// ---------- browsing state ----------
+const S = { tab: 'live', pos: {}, series: null, edit: false };   // pos[tab] = {cat, item}
+const memo = new Map();
+const TYPE_NAMES = { live: 'Channels', movie: 'Movies', series: 'Content', episode: 'Episodes' };
+function grouped(list) {
+  const cats = [];
+  for (const ty of ['live', 'movie', 'series', 'episode']) {
+    const n = list.filter((x) => x.t === ty).length;
+    if (n) cats.push({ id: ty, name: t(TYPE_NAMES[ty]), count: n });
+  }
+  return cats;
+}
+let searchResults = [];
+function provider() {
+  const tb = S.tab;
+  if (S.series && (tb === 'series' || tb === 'fav' || tb === 'recent' || tb === 'search')) {
+    return { cats: S.series.seasons.map((s) => ({ id: s.n, name: Number(s.n) === 0 ? t('Specials') : t('Season {n}', { n: s.n }), count: s.eps.length })), items: (c) => (S.series.seasons.find((s) => s.n === c.id) || {}).eps || [],
+      catsTitle: S.series.item.n, itemsTitle: 'Episodes' };
+  }
+  if (tb === 'live' || tb === 'movie' || tb === 'series') {
+    const cat = C && C[tb];
+    if (tb === 'live') {
+      // channels: hidden ones and "My order" applied (editing shows the hidden ones too)
+      return { cats: C ? liveCats(S.edit) : [], catsTitle: 'Categories', itemsTitle: S.edit ? 'Editing channels' : TYPE_NAMES[tb],
+        items: (c) => { if (!C || !c) return []; const l = liveAll(S.edit); return c.id === '*' ? l : l.filter((x) => x.c === c.id); } };
+    }
+    // Content: "Continue watching" first, while there's something to continue
+    const cont = tb === 'series' ? continueItems() : [];
+    // … and last, "+ Add content" (from the phone / this TV / USB)
+    const cats = (cont.length ? [{ id: CONT_CAT, name: t('Continue watching'), count: cont.length }] : []).concat(cat ? cat.cats.filter((c) => c.id !== '*' || c.count) : [])
+      .concat(tb === 'series' ? [{ id: ADD_CAT, name: '+ ' + t('Add content') }] : []);
+    return { cats, catsTitle: 'Categories', itemsTitle: TYPE_NAMES[tb],
+      items: (c) => {
+        if (c && c.id === CONT_CAT) return cont;
+        if (!cat || !c) return [];
+        const k = tb + ':' + c.id + ':' + settings.sort;
+        if (!memo.has(k)) {
+          const l = c.id === '*' ? cat.items : cat.items.filter((x) => x.c === c.id);
+          // Channels & guide → "Channel order"
+          memo.set(k, settings.sort === 'az' ? [...l].sort((a, b) => a.n.localeCompare(b.n, undefined, { numeric: true, sensitivity: 'base' })) : l);
+        }
+        return memo.get(k);
+      } };
+  }
+  if (tb === 'fav' || tb === 'recent' || tb === 'search') {
+    const list = tb === 'fav' ? favs() : tb === 'recent' ? store.get(recKey(), []) : searchResults;
+    return { cats: grouped(list), catsTitle: tb === 'search' ? 'Results' : 'Type', itemsTitle: tb === 'fav' ? 'Favorites' : tb === 'recent' ? 'Recently watched' : 'Results',
+      items: (c) => (c ? list.filter((x) => x.t === c.id) : []) };
+  }
+  return { cats: [], items: () => [] };
+}
+
+let catsL, itemsL;
+function render() {
+  const noPl = !playlists.length;
+  document.querySelectorAll('.tab').forEach((el) => {
+    el.classList.toggle('on', el.dataset.tab === S.tab);
+    // Movies / Series only when the playlist has some (none before a playlist is loaded)
+    const local = (activePl() || {}).type === 'local';
+    el.hidden = ((el.dataset.tab === 'movie' && (!C || !C.movie.items.length)) || (el.dataset.tab === 'series' && !C))
+      || (el.dataset.tab === 'series' && !settings.showContent && !local)   // Settings → Display → Content tab
+      || (el.dataset.tab === 'live' && local);
+  });
+  $('welcome').hidden = !(noPl && S.tab !== 'settings');
+  $('settingsView').hidden = S.tab !== 'settings';
+  $('browse').hidden = noPl || S.tab === 'settings';
+  $('plname').textContent = (activePl() || {}).name || '';
+  if (S.tab === 'settings') { renderSettings(); return; }
+  if (noPl) return;
+  $('searchBox').hidden = S.tab !== 'search';
+  const p = provider(), saved = S.pos[S.tab + (S.series ? ':s' : '')] || {};
+  // one category only: hide the column, the list gets the room
+  $('browse').classList.toggle('onecat', S.tab !== 'search' && S.tab !== 'series' && !S.series && p.cats.length <= ((S.tab === 'live' || S.tab === 'movie') ? 2 : 1));
+  $('catsTitle').textContent = t(p.catsTitle);
+  $('cats').parentNode.querySelector('h3 span:last-child').textContent = '';
+  $('itemsTitle').textContent = t(p.itemsTitle);
+  catsL.emptyText = loading ? `<span class="spin"></span>${esc(loadingMsg || t('Loading…'))}` : S.tab === 'fav' ? t('Nothing here yet.<br><br>Open a channel or movie and pick ★ to add it.')
+    : S.tab === 'recent' ? t('What you watch shows up here.') : S.tab === 'search' ? t('Type above to search everything.') : C ? t('Nothing in this playlist.') : t("Couldn't load the playlist. Check it in Settings.");
+  itemsL.emptyText = '';
+  catsL.set(p.cats, Math.min(saved.cat || 0, p.cats.length - 1));
+  fillItems(saved.item || 0);
+}
+function fillItems(idx) {
+  const p = provider(), c = catsL.cur;
+  const items = p.items(c);
+  itemsL.emptyText = c ? t('Empty') : '';
+  itemsL.set(items, idx);
+  $('itemsCount').textContent = items.length ? items.length.toLocaleString() : '';
+  if (S.tab === 'live' || S.tab === 'fav' || S.tab === 'recent' || S.tab === 'search') wantEpg(itemsL.visibleItems());
+  renderDetail();
+}
+function savePosState() { S.pos[S.tab + (S.series ? ':s' : '')] = { cat: catsL.idx, item: itemsL.idx }; }
+function refreshLists() { if (itemsL) itemsL.rerender(); }
+
+let detailTimer = 0;
+function renderDetailLoading() { $('detail').innerHTML = `<div class="hint"><span class="spin"></span>${esc(loadingMsg || t('Loading…'))}</div>`; }
+// keeps the focused button (if any) focused across a redraw
+function renderDetail() {
+  const f = document.querySelector('#detail .focus'), act = f && f.dataset.act;
+  renderDetailInner();
+  if (act) focus(document.querySelector('#detail [data-act=' + act + ']') || document.querySelector('#detail [data-f]') || itemsL.el);
+}
+/** under a programme in the details: "20:00–21:00 · 25 min left" for the one on now, "in 12 min" for one starting soon */
+function progWhen(p, now) {
+  const mins = (ms) => Math.max(1, Math.round(ms / 60e3));
+  if (p[0] <= now) return `<div class="pw">${hm(p[0])}–${hm(p[1])} · ${t('{n} min left', { n: mins(p[1] - now) })}</div>`;
+  if (p[0] - now < 90 * 60e3) return `<div class="pw">${t('in {n} min', { n: mins(p[0] - now) })}</div>`;
+  return '';
+}
+function renderDetailInner() {
+  const it = itemsL.cur;
+  if (loading) return renderDetailLoading();
+  if (S.edit) return editGuide(it);
+  if (S.tab === 'series' && !S.series && catsL.cur && catsL.cur.id === ADD_CAT) return addGuide();
+  if (!it) { $('detail').innerHTML = ''; return; }
+  const fav = isFav(it) ? t('★ In favorites') : t('☆ Favorite');
+  if (it.t === 'live') {
+    const c = epgCache.get(ek(it)), now = Date.now();
+    const progs = c ? c.list.filter((p) => p[1] > now).slice(0, 4) : [];
+    $('detail').innerHTML = `<div class="dtop"><div class="dlogo" style='${img(it.l)}'>${it.l ? '' : initials(it.n)}</div><div style="min-width:0">
+        <div class="dname" dir="auto">${esc(it.n)}</div><div class="meta">${(S.tab === 'live' || S.tab === 'fav') && numOf(it) ? '<span>' + t('Channel {n}', { n: numOf(it) }) + '</span>' : ''}<span>${esc(catName('live', it.c))}</span></div></div></div>
+      <div class="btns"><button class="btn pri" data-f data-act="play">▶ ${t('Watch')}</button><button class="btn" data-f data-act="fav">${fav}</button>${catchupTpl(it) ? '<button class="btn" data-f data-act="archive"><span class="ar">◀◀</span> ' + t('Archive') + (it.cd ? ' · ' + (it.cd === 1 ? t('1 day') : t('{n} days', { n: Math.min(it.cd, 7) })) : '') + '</button>' : ''}${catchupTpl(it) && progs[0] && progs[0][0] <= now ? '<button class="btn" data-f data-act="startOver">⏮ ' + t('From start') + '</button>' : ''}${S.tab === 'fav' && favs().filter((x) => x.t === 'live').length > 1 ? '<button class="btn" data-f data-act="favMove">⇅ ' + t('Move') + '</button>' : ''}</div>
+      <div class="prog">${progs.length ? progs.map((p, i) => `<div class="p ${p[0] <= now ? 'now' : ''}"><span class="t">${hm(p[0])}</span><div style="flex:1;min-width:0">
+        <div class="ti" dir="auto">${esc(p[2])}</div>${progWhen(p, now)}${i === 0 && p[0] <= now ? `<div class="pbar"><i style="width:${Math.round(100 * (now - p[0]) / (p[1] - p[0]))}%"></i></div>` : ''}
+        ${i === 0 && p[3] ? `<div class="de" dir="auto">${esc(p[3])}</div>` : ''}</div></div>`).join('') : `<div class="hint">${c ? t('No programme guide for this channel.') : NATIVE ? '<span class="spin"></span>' + t('Loading…') : t('Programme guide shows on the TV.')}</div>`}</div>`;
+    wantEpg([it], 5);
+    return;
+  }
+  if (it.t === 'episode') {
+    const p = positions()[it.u];
+    $('detail').innerHTML = `<div class="dtop">${it.l ? `<div class="dlogo" style='${img(it.l)};width:170px;height:96px;background-size:cover'></div>` : ''}<div style="min-width:0">
+      <div class="meta"><span>${esc(it.sn || '')}</span></div><div class="dname" dir="auto">${esc(it.n)}</div><div class="meta">${it.dur ? '<span>' + esc(it.dur) + '</span>' : ''}${p && p.dur > p.pos ? '<span>' + t('{t} left', { t: fmtDur(p.dur - p.pos) }) + '</span>' : ''}</div></div></div>
+      <div class="btns">${p ? `<button class="btn pri" data-f data-act="resume">▶ ${t('Resume {time}', { time: fmtDur(p.pos) })}</button><button class="btn" data-f data-act="start">⏮ ${t('From start')}</button>` : '<button class="btn pri" data-f data-act="play">▶ ' + t('Play') + '</button>'}<button class="btn" data-f data-act="seen">${isSeen(it) ? '↺ ' + t('Mark as unwatched') : '✓ ' + t('Mark as watched')}</button></div>
+      <div class="plot" dir="auto">${esc(it.p || '')}</div>`;
+    return;
+  }
+  const p = positions()[it.u];
+  const isSeries = it.t === 'series', nx = isSeries ? libNext(it) : null;
+  $('detail').innerHTML = `<div class="dtop"><div class="dposter" style='${img(it.l)}'></div><div style="min-width:0">
+      <div class="dname" dir="auto">${esc(it.n)}</div>
+      <div class="meta">${it.r && Number(it.r) > 0 ? `<span class="rt">★ ${Number(it.r).toFixed(1)}</span>` : ''}${it.y ? '<span>' + esc(String(it.y).slice(0, 4)) + '</span>' : ''}${p && p.dur > p.pos ? '<span>' + t('{t} left', { t: fmtDur(p.dur - p.pos) }) + '</span>' : ''}<span id="dmeta"></span>${it.g ? '<span>' + esc(it.g) + '</span>' : ''}</div>
+      <div class="btns">${isSeries ? (nx ? `<button class="btn pri" data-f data-act="libNext">▶ ${esc(t(nx.started ? 'Continue: {ep}' : 'Start: {ep}', { ep: nx.name }))}</button><button class="btn" data-f data-act="open">☰ ${t('Episodes')}</button>` : '<button class="btn pri" data-f data-act="open">☰ ' + t('Episodes') + '</button>')
+        : p ? `<button class="btn pri" data-f data-act="resume">▶ ${t('Resume {time}', { time: fmtDur(p.pos) })}</button><button class="btn" data-f data-act="start">⏮ ${t('From start')}</button>`
+        : '<button class="btn pri" data-f data-act="play">▶ ' + t('Play') + '</button>'}<button class="btn" data-f data-act="fav">${fav}</button></div>
+      <div class="plot" id="dplot" dir="auto">${esc(it.lib ? libPlot(it) : it.p || '')}</div></div></div>`;
+  clearTimeout(detailTimer);
+  if (it.t === 'movie' && !it.p && activePl() && activePl().type === 'xtream' && it.s) detailTimer = setTimeout(() => vodInfo(it), 450);
+}
+function catName(t, id) { const c = C && C[t] && C[t].cats.find((x) => x.id === id); return c ? c.name : ''; }
+async function vodInfo(it) {
+  const pl = activePl();
+  try {
+    const r = await get(xurl(pl, 'get_vod_info', '&vod_id=' + it.s), pl.ua, true);
+    const i = (r && r.info) || {};
+    it.p = i.plot || i.description || ' ';
+    if (!it.y && i.releasedate) it.y = i.releasedate;
+    if (!it.g && i.genre) it.g = i.genre;
+    if (i.duration) it.dur = i.duration;
+    if (itemsL.cur === it) {
+      $('dplot').textContent = it.p;
+      $('dmeta').textContent = [it.dur, String(it.y || '').slice(0, 4)].filter(Boolean).join(' · ');
+    }
+  } catch (e) {}
+}
+
+// ---------- series ----------
+async function openSeries(it) {
+  if (String(it.u).startsWith('lib:')) return openLibSeries(it);
+  const pl = activePl();
+  toast('<span class="spin"></span>' + t('Loading episodes…'), 8000);
+  try {
+    const r = await get(xurl(pl, 'get_series_info', '&series_id=' + it.s), pl.ua, true);
+    const base = `${pl.server}/series/${encodeURIComponent(pl.user)}/${encodeURIComponent(pl.pass)}/`;
+    const eps = r.episodes || {};
+    const seasons = Object.keys(eps).sort((a, b) => Number(a) - Number(b)).map((n) => ({
+      n, eps: (eps[n] || []).map((e) => ({ t: 'episode', n: e.title || t('Episode {n}', { n: e.episode_num }), en: e.episode_num, u: base + e.id + '.' + (e.container_extension || 'mp4'),
+        l: (e.info && e.info.movie_image) || '', p: (e.info && e.info.plot) || '', dur: (e.info && e.info.duration) || '', sn: `${it.n} · S${n}E${e.episode_num}` })),
+    })).filter((s) => s.eps.length);
+    if (!seasons.length) { toast(t('No episodes for this series')); return; }
+    toast('', 1);
+    savePosState();
+    S.series = { item: it, seasons };
+    S.pos[S.tab + ':s'] = { cat: 0, item: 0 };
+    render();
+    focus(itemsL.el);
+  } catch (e) { toast(t("Couldn't load episodes")); }
+}
+// ---------- library: our own series (video files), shown in Series under "My library" ----------
+// Two sources, same shape {series:[{name, cover, files:[{name, u, l}]}]}: folders copied onto this TV (Android.library())
+// and the PC's library server (tools/library-server.js, settings.libUrl) — the TV's own copy wins when both have a series.
+const LIB_CAT = 'lib';
+let LIB = new Map();   // name → { name, cover, seasons, src }
+let LIBM = [];         // single videos: { name, u, l, src } — "My movies"
+const LIBM_CAT = 'libm', ADD_CAT = 'add';
+/** season / episode from a file name: "עונה 1 פרק 3", "S01E03", "Season 1 Episode 3", "3. Name" */
+function epOf(file) {
+  const b = file.replace(/\.[^.]+$/, '');
+  const se = b.match(/s(\d{1,2})\s*e(\d{1,3})/i) || b.match(/(\d{1,2})x(\d{1,3})/);
+  if (se) return { s: +se[1], e: +se[2] };
+  // also the short form "ע2 פ33" (season 2, episode 33) — ע / פ only as a word of their own
+  const s = b.match(/(?:עונה|season|(?:^|[\s_.-])ע)[\s_.-]*(\d+)/i), e = b.match(/(?:פרק|episode|ep\.?|(?:^|[\s_.-])פ)[\s_.-]*(\d+)/i);
+  const last = b.match(/(?:^|[\s._-])(\d{1,3})(?=[\s._-]*$)/) || b.match(/^(\d{1,3})[\s._-]/);
+  return { s: s ? +s[1] : 1, e: e ? +e[1] : last ? +last[1] : 0 };
+}
+function libSeries(x) {
+  const bySeason = new Map();
+  for (const f of x.files) {
+    const { s, e } = epOf(f.name);
+    if (!bySeason.has(s)) bySeason.set(s, []);
+    const m = f.m || {};
+    bySeason.get(s).push({ t: 'episode', n: e ? t('Episode {n}', { n: e }) : f.name.replace(/\.[^.]+$/, ''), en: e, u: f.u, l: f.l || '', sn: `${x.name} · S${s}E${e}`,
+      // opening song [start, end] and where the end credits start (seconds) — "Skip intro" / next-episode countdown
+      ...(Array.isArray(m.intro) ? { in: m.intro } : {}), ...(m.credits > 0 ? { cr: m.credits } : {}) });
+  }
+  const seasons = [...bySeason.keys()].sort((a, b) => a - b).map((n) => ({ n: String(n), eps: bySeason.get(n).sort((a, b) => a.en - b.en || a.n.localeCompare(b.n)) }));
+  return { name: x.name, cover: x.cover || '', seasons };
+}
+async function loadLibrary() {
+  // the TV's own folders / USB show at once, then the links added from a phone (saved copies); the PC's list joins when
+  // (if) it answers — a sleeping / off PC never holds it up. Each list: {series, movies, src}
+  const lists = [];
+  if (NATIVE && settings.localScan) { try { lists.push(JSON.parse(Android.library())); } catch (e) {} }
+  for (const s of srcList()) { const r = await idbGet('src:' + s.id); if (r) lists.push({ ...r, src: s.id }); }
+  useLibrary(lists);
+  pushPhone();
+  // links older than 12 h are read again in the background (a Drive folder may have new episodes)
+  for (const s of srcList()) if (Date.now() - (s.at || 0) > 12 * 3600e3) refreshSource(s);
+  if (!settings.libUrl) return;
+  try {
+    const r = await Promise.race([get(settings.libUrl.replace(/\/+$/, '') + '/library.json', '', true),
+      new Promise((_, no) => setTimeout(() => no(new Error('timeout')), 8000))]);
+    useLibrary(lists.concat([{ series: r.series || [] }]));
+  } catch (e) {}
+}
+function useLibrary(lists) {
+  const raw = new Map(), mov = new Map();
+  for (const l of lists) {
+    // a series in several places (the TV's copy + the PC) is merged by file name: the earlier list wins a file,
+    // later ones add the episodes it's missing (new episodes on the PC show up on a TV holding the older ones)
+    for (const x of l.series || []) {
+      if (!x.files || !x.files.length) continue;
+      const r = raw.get(x.name);
+      if (!r) { raw.set(x.name, { ...x, files: [...x.files], src: l.src }); continue; }
+      const have = new Set(r.files.map((f) => f.name));
+      for (const f of x.files) if (!have.has(f.name)) r.files.push(f);
+      if (!r.cover && x.cover) r.cover = x.cover;
+    }
+    for (const m of l.movies || []) if (m.u && !mov.has(m.u)) mov.set(m.u, { ...m, src: l.src });
+  }
+  const lib = new Map([...raw].map(([k, x]) => [k, { ...libSeries(x), src: x.src }]));
+  const sig = (m, v) => JSON.stringify([[...m.values()].map((x) => [x.name, x.cover, x.seasons.map((s) => s.eps.map((e) => e.u + e.l))]), v.map((x) => x.u + x.name)]);
+  const changed = sig(lib, [...mov.values()]) !== sig(LIB, LIBM);
+  LIB = lib; LIBM = [...mov.values()];
+  if (changed && C) { mergeLib(); if (S.tab !== 'settings' && !S.series) render(); }
+}
+/** puts the library series into the catalog's Series (first, as their own category) */
+function mergeLib() {
+  if (!C || !C.series) return;
+  const s = C.series, own = s.items.filter((x) => !x.lib);
+  const mine = [...LIB.values()].map((x) => ({ n: x.name, u: 'lib:' + x.name, l: x.cover, c: LIB_CAT, t: 'series', lib: true,
+    p: epCount(x.seasons.reduce((a, b) => a + b.eps.length, 0)) }));
+  // a phone's random file name ("9b7f1b2c-dffe-…") reads as "Video from the phone" until it's given a name
+  const movieName = (n) => { n = n.replace(/\.[^.]+$/, ''); return /^[0-9a-f-]{16,}$/i.test(n) || /^(IMG|VID|PXL|MOV)[_-]?\d{6,}/i.test(n) ? t('Video from the phone') : n; };
+  const movies = LIBM.map((m) => ({ n: movieName(m.name), u: m.u, l: m.l || '', c: m.cat ? 'uc:' + m.cat : LIBM_CAT, t: 'movie', libm: true, up: m.up }));
+  const ucats = [...new Set(LIBM.filter((m) => m.cat).map((m) => m.cat))].sort((a, b) => a.localeCompare(b));
+  s.items = mine.concat(movies, own.filter((x) => !x.libm));
+  const cats = s.cats.filter((c) => c.id !== '*' && c.id !== LIB_CAT && c.id !== LIBM_CAT && !String(c.id).startsWith('uc:'));
+  s.cats = [{ id: '*', name: 'All', count: s.items.length }, ...(mine.length ? [{ id: LIB_CAT, name: t('My library'), count: mine.length }] : []),
+    ...ucats.map((c) => ({ id: 'uc:' + c, name: c, count: movies.filter((m) => m.c === 'uc:' + c).length })),
+    ...(movies.some((m) => m.c === LIBM_CAT) ? [{ id: LIBM_CAT, name: t('My movies'), count: movies.filter((m) => m.c === LIBM_CAT).length }] : []), ...cats];
+  memo.clear();
+}
+const libEps = (x) => x.seasons.reduce((a, s) => a.concat(s.eps), []);
+
+// ---------- content sources: links added from a phone ----------
+// A Google Drive folder, an M3U of movies / series, a web folder ("Index of" page) or one video. Each is read into the
+// library shape {series:[{name, cover, files:[{name, u, l}]}], movies:[{name, u, l}]} and saved (IndexedDB src:<id>).
+const srcList = () => store.get('sources', []);
+const VIDEO_RE = /\.(mp4|m4v|mkv|avi|mov|ts|webm|m3u8)(\?|#|$)/i;
+const EPISODE_RE = /s\d{1,2}\s*e\d{1,3}|\b\d{1,2}x\d{1,3}\b|(עונה|season|פרק|episode|ep\.?)\s*\d/i;
+const baseName = (s) => { try { return decodeURIComponent(s.split(/[?#]/)[0].replace(/\/+$/, '').split('/').pop() || ''); } catch (e) { return s; } };
+const unHtml = (s) => { const d = document.createElement('textarea'); d.innerHTML = s; return d.value; };
+const driveFolderId = (u) => (u.match(/\/folders\/([\w-]{10,})/) || u.match(/[?&]id=([\w-]{10,})/) || [])[1];
+const driveFileId = (u) => (u.match(/\/file\/d\/([\w-]{10,})/) || [])[1];
+const driveFile = (id) => `https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t`;
+function srcKindOf(url) {
+  if (/drive\.google\.com/i.test(url)) return driveFileId(url) ? 'file' : 'drive';
+  if (/\.m3u(\?|#|$)/i.test(url)) return 'm3u';
+  if (VIDEO_RE.test(url)) return /\.m3u8(\?|#|$)/i.test(url) ? 'm3u' : 'file';
+  return 'dir';
+}
+/** videos in one folder → a series when they're episodes (or when `asSeries`), else movies */
+function sortOut(name, files, out, asSeries) {
+  if (!files.length) return;
+  if (asSeries || files.filter((f) => EPISODE_RE.test(f.name)).length >= Math.min(2, files.length)) out.series.push({ name, cover: '', files });
+  else out.movies.push(...files);
+}
+async function driveList(id) {
+  const html = await get('https://drive.google.com/embeddedfolderview?id=' + id, '');
+  const title = unHtml(((html.match(/<title>([^<]*)<\/title>/i) || [])[1] || '').trim());
+  const out = [];
+  const re = /<div class="flip-entry" id="entry-([\w-]+)"[\s\S]*?<a href="([^"]+)"[\s\S]*?<div class="flip-entry-title">([\s\S]*?)<\/div>/g;
+  for (let m; (m = re.exec(html)); ) out.push({ id: m[1], folder: /\/folders\//.test(m[2]), name: unHtml(m[3].trim()) });
+  return { title, items: out };
+}
+async function readDrive(url) {
+  const id = driveFolderId(url);
+  if (!id) throw new Error(t('That Drive link is not a folder'));
+  const root = await driveList(id), out = { series: [], movies: [], title: root.title };
+  const vids = (l, prefix) => l.filter((x) => !x.folder && VIDEO_RE.test(x.name)).map((x) => ({ name: (prefix || '') + x.name, u: driveFile(x.id), l: '' }));
+  // a folder = a series (its "Season 2" folders inside = seasons); videos at the top = movies, or one series when they're episodes
+  for (const f of root.items.filter((x) => x.folder).slice(0, 60)) {
+    const sub = await driveList(f.id);
+    let files = vids(sub.items);
+    for (const s of sub.items.filter((x) => x.folder).slice(0, 30)) files = files.concat(vids((await driveList(s.id)).items, s.name + ' '));
+    sortOut(f.name, files, out, true);
+  }
+  sortOut(root.title || t('My library'), vids(root.items), out, false);
+  return out;
+}
+function readM3u(text, title) {
+  const out = { series: [], movies: [], title };
+  // an HLS stream (one video), not a list
+  if (/#EXT-X-(TARGETDURATION|STREAM-INF)/.test(text)) return null;
+  const groups = new Map();
+  let cur = null;
+  for (const line of text.split(/\r?\n/)) {
+    const l = line.trim();
+    if (l.startsWith('#EXTINF')) {
+      const g = l.match(/group-title="([^"]*)"/i), lg = l.match(/tvg-logo="([^"]*)"/i);
+      cur = { name: l.slice(l.lastIndexOf(',') + 1).trim(), g: g ? g[1].trim() : '', l: lg ? lg[1] : '' };
+    } else if (l && !l.startsWith('#')) {
+      const it = cur || { name: baseName(l), g: '', l: '' };
+      if (!groups.has(it.g)) groups.set(it.g, []);
+      groups.get(it.g).push({ name: it.name, u: l, l: it.l });
+      cur = null;
+    }
+  }
+  for (const [g, files] of groups) { if (g) sortOut(g, files, out, false); else out.movies.push(...files); }
+  return out;
+}
+async function dirLinks(url) {
+  const html = await get(url, ''), base = url.replace(/[^/]*$/, ''), out = new Set();
+  for (const m of html.matchAll(/<a\s[^>]*href="([^"]+)"/gi)) {
+    const h = unHtml(m[1]);
+    if (/^(\?|#|mailto:|javascript:)/i.test(h) || h.startsWith('../')) continue;
+    let abs;
+    try { abs = new URL(h, url).href; } catch (e) { continue; }
+    if (abs.startsWith(base) && abs !== url && abs !== base) out.add(abs);
+  }
+  return [...out];
+}
+async function readDir(url) {
+  if (!url.endsWith('/')) url += '/';
+  const links = await dirLinks(url), out = { series: [], movies: [], title: baseName(url) || new URL(url).host };
+  const vids = (l, prefix) => l.filter((x) => VIDEO_RE.test(x)).map((x) => ({ name: (prefix || '') + baseName(x), u: x, l: '' }));
+  for (const f of links.filter((x) => x.endsWith('/')).slice(0, 60)) {
+    const sub = await dirLinks(f);
+    let files = vids(sub);
+    for (const s of sub.filter((x) => x.endsWith('/')).slice(0, 30)) files = files.concat(vids(await dirLinks(s), baseName(s) + ' '));
+    sortOut(baseName(f), files, out, true);
+  }
+  sortOut(out.title, vids(links), out, false);
+  return out;
+}
+async function readSource(src) {
+  if (src.kind === 'drive') return readDrive(src.url);
+  if (src.kind === 'dir') return readDir(src.url);
+  if (src.kind === 'm3u') { const r = readM3u(await get(src.url, ''), baseName(src.url)); if (r) return r; }
+  // one video (a Drive file link plays through Drive's download address)
+  const fid = driveFileId(src.url);
+  return { series: [], movies: [{ name: src.name || (fid ? '' : baseName(src.url)) || t('Video'), u: fid ? driveFile(fid) : src.url, l: '' }], title: '' };
+}
+async function refreshSource(s) {
+  try {
+    const r = await readSource(s);
+    if (!r.series.length && !r.movies.length) return;
+    await idbPut('src:' + s.id, r);
+    store.set('sources', srcList().map((x) => (x.id === s.id ? { ...x, at: Date.now() } : x)));
+    loadLibrary();
+  } catch (e) {}   // the saved copy stays; next time it tries again
+}
+/** a link sent from the phone page (PhoneServer → onPhoneAdd) */
+window.onPhoneAdd = async (o) => {
+  let url = String(o.url || '').replace(/\s+/g, '');
+  if (url && !/^[a-z]+:\/\//i.test(url)) url = 'http://' + url;
+  if (!/^https?:\/\//i.test(url)) return toast(t('That is not a link'), 3000);
+  toast('<span class="spin"></span>' + t('Adding from the phone…'), 60000);
+  try {
+    const src = { id: 's' + Date.now().toString(36), kind: srcKindOf(url), url, name: String(o.name || '') };
+    const r = await readSource(src);
+    if (!r.series.length && !r.movies.length) throw new Error(t('No videos found at that link'));
+    src.name = src.name || r.title || new URL(url).host;
+    src.at = Date.now();
+    await idbPut('src:' + src.id, r);
+    store.set('sources', srcList().concat([src]));
+    toast(t('Added “{name}”: {a} series · {b} movies', { name: esc(src.name), a: r.series.length, b: r.movies.length }), 4500);
+    if ($('modal').classList.contains('show') && $('dlg').querySelector('.qrbox')) closeModal();   // done: the QR window goes
+    await loadLibrary();
+    if (S.tab === 'settings') renderSettings();
+  } catch (e) { toast(t("Couldn't add that link: {e}", { e: esc(e.message) }), 6000); }
+};
+window.onPhoneRemove = (id) => removeSource(id);
+/** after deleting a row: the focus goes to the row that took its place (so several can go in a row), else to "Add from your phone" */
+function focusNear(sel, i) { const all = document.querySelectorAll(sel); focus(all[Math.min(i, all.length - 1)] || document.querySelector('[data-act=addContent]')); }
+function removeSource(id) {
+  const s = srcList().find((x) => x.id === id);
+  if (!s) return;
+  store.set('sources', srcList().filter((x) => x.id !== id));
+  idbDel('src:' + id);
+  toast(t('Removed “{name}”', { name: esc(s.name) }));
+  loadLibrary();
+  if (S.tab === 'settings') renderSettings();
+}
+/** a video arriving from the phone (saved on the TV; it shows up through the TV scan) */
+window.onPhoneUpload = (name, pct, done) => {
+  if (!name) return loadLibrary();
+  toast(done ? t('Received “{name}”', { name: esc(name) }) : '<span class="spin"></span>' + t('Receiving “{name}”… {n}%', { name: esc(name), n: pct }), done ? 3500 : 60000);
+  if (done) loadLibrary();
+};
+/** the phone page's texts (in the app's language) and the list it shows */
+function pushPhone() {
+  if (!NATIVE) return;
+  const str = { title: t('Add to the TV'), link: t('Paste a link'), linkHint: t('Google Drive folder (shared with anyone with the link), M3U of movies / series, a web folder, or a video link'),
+    name: t('Name (optional)'), add: t('Add'), sent: t('Sent — look at the TV'), upload: t('Send videos from this phone'),
+    send: t('Send'), sending: t('Sending {name}… {n}%'), done: t('Sent: {name}'),
+    list: t('On the TV'), remove: t('Remove'), none: t('Nothing added yet'), fail: t("Couldn't reach the TV — is the app open?"),
+    vname: t('Name on the TV (optional)'), cat: t('Category'), noCat: t('No category (My movies)'), newCat: t('New category…'), newCatName: t('Name of the new category'),
+    videos: t('Videos sent from the phone'), del: t('Delete'), delAsk: t('Delete “{name}” from the TV?'), rmAsk: t('Remove “{name}”?'), move: t('Move to'), links: t('Links'), kinds: { drive: 'Google Drive', m3u: 'M3U', dir: t('Web folder'), file: t('Video') } };
+  const cats = [...new Set(LIBM.filter((m) => m.cat).map((m) => m.cat))];
+  try { Android.phoneInfo(JSON.stringify({ lang: LANG, dir: isRtl() ? 'rtl' : 'ltr', str, logo: logoSvg(settings.icon), accent: accentOf(), cats }), JSON.stringify(srcList().map((s) => ({ id: s.id, name: s.name, kind: s.kind })))); } catch (e) {}
+}
+/** the QR window: scan with the phone camera → the phone page */
+function openPhoneQR() {
+  const a = NATIVE ? Android.phoneAddress() : 'http://192.168.1.20:8794/?k=demo00';
+  if (!a) return toast(t('The TV is not connected to a home network'), 3500);
+  pushPhone();
+  const q = qrcode(0, 'M');
+  q.addData(a); q.make();
+  modal(`<h2>📱 ${t('Add from your phone')}</h2>
+    <div class="qrbox"><div class="qr">${q.createSvgTag({ cellSize: 6, margin: 2, scalable: true })}</div>
+      <ol class="qrsteps"><li>${t('Scan the code with the phone camera (same Wi-Fi as the TV)')}</li>
+        <li>${t('Paste a link — a Google Drive folder, an M3U, a web folder — or send videos from the phone')}</li>
+        <li>${t('It shows up here, in Content')}</li></ol></div>
+    <p class="hint" dir="ltr" style="text-align:center">${esc(a)}</p>
+    <div class="foot"><button class="btn pri" data-f data-act="mClose">${t('Done')}</button></div>`, { mClose: closeModal }, 'mClose');
+}
+/** the details pane on "+ Add content" */
+function addGuide() {
+  const ask = NATIVE && settings.localScan && !Android.mediaAccess();
+  $('detail').innerHTML = `<div class="addg"><div class="dname">${t('Add content')}</div>
+    <p class="hint">${t('Your own series and movies, next to the channels.')}</p>
+    <div class="addc"><b>📱 ${t('From your phone')}</b><span>${t('A Google Drive folder, an M3U, a web folder or a video link — or videos straight from the phone.')}</span></div>
+    <div class="addc"><b>💾 ${t('On this TV / USB drive')}</b><span>${t('Videos in Movies, Downloads or on a USB drive show up by themselves. A folder = a series; a video on its own = a movie.')}</span></div>
+    <div class="btns"><button class="btn pri" data-f data-act="addContent">📱 ${t('Add from your phone')}</button>${ask ? `<button class="btn" data-f data-act="askMedia">💾 ${t('Allow reading this TV’s videos')}</button>` : ''}</div></div>`;
+}
+/** how far into a library series: {seen, total} */
+function libProgress(name) {
+  const x = LIB.get(name);
+  if (!x) return null;
+  const eps = libEps(x), s = seenMap();
+  return { seen: eps.filter((e) => s[e.u]).length, total: eps.length };
+}
+/** "Continue watching": per series the episode stopped in the middle of, else the first unwatched one after the
+ *  latest watched — newest first. Series not started (or finished) don't show. */
+function continueItems() {
+  const pos = positions(), seen = seenMap(), out = [];
+  for (const x of LIB.values()) {
+    const eps = libEps(x);
+    let last = -1, lastAt = 0;
+    eps.forEach((e, i) => { const at = Math.max(seen[e.u] || 0, (pos[e.u] || {}).at || 0); if (at > lastAt) { lastAt = at; last = i; } });
+    if (last < 0) continue;
+    let e = pos[eps[last].u] ? eps[last] : null;
+    for (let i = last + 1; !e && i < eps.length; i++) if (!seen[eps[i].u]) e = eps[i];
+    if (e) out.push({ ...e, n: `${x.name} · ${e.n}`, ser: x.name, d: t('Up next'), at: lastAt });
+  }
+  return out.sort((a, b) => b.at - a.at);
+}
+const CONT_CAT = 'cont';
+/** a library series' next episode: where you stopped / the first unwatched one — for one OK on the series itself */
+function libNext(it) {
+  const x = it.lib && LIB.get(it.n);
+  if (!x) return null;
+  const c = continueItems().find((y) => y.ser === x.name);
+  if (c) return { e: c, name: c.n.slice(x.name.length + 3), started: true };
+  const eps = libEps(x), s = seenMap(), e = eps.find((y) => !s[y.u]);
+  return e ? { e: { ...e, ser: x.name }, name: e.n, started: eps.some((y) => s[y.u]) } : null;
+}
+function epCount(n) { return n === 1 ? t('1 episode') : t('{n} episodes', { n }); }
+const libPlot = (it) => { const lp = libProgress(it.n); return lp ? epCount(lp.total) + ' · ' + t('{a} of {b} watched', { a: lp.seen, b: lp.total }) : it.p || ''; };
+/** after watching / marking: "Continue watching" is worked out again (its list changes), other lists just redraw */
+function refreshSeen() { if (catsL && catsL.cur && catsL.cur.id === CONT_CAT) render(); else refreshLists(); renderDetail(); }
+function openLibSeries(it) {
+  const x = LIB.get(it.n);
+  if (!x) { toast(t('No episodes for this series')); return; }
+  savePosState();
+  S.series = { item: it, seasons: x.seasons };
+  S.pos[S.tab + ':s'] = { cat: 0, item: 0 };
+  render();
+  focus(itemsL.el);
+}
+function closeSeries() {
+  S.series = null;
+  render();
+  focus(itemsL.el);
+}
+
+// ---------- play ----------
+const toPlayer = (x) => ({ ...(x.t === 'live' && numOf(x) ? { num: numOf(x) } : {}), n: x.sn ? x.sn + (x.n && !x.sn.endsWith(x.n) ? ' — ' + x.n : '') : x.n, u: x.u, l: x.l || '', e: x.e || '', s: x.s || '',
+  ...(x.in ? { in: x.in } : {}), ...(x.cr ? { cr: x.cr } : {}),
+  // archive link per channel, for browsing back in time from the player
+  ...(x.t === 'live' && catchupTpl(x) ? { tpl: catchupTpl(x), days: Math.min(x.cd, 7) } : {}) });
+/** live channels the way the player needs them: the catalog copy when there is one (favorites may be older copies) */
+const liveFull = (x) => (C && C.live.items.find((y) => y.u === x.u)) || x;
+function play(it, startAt) {
+  const msg = playMsg(it, startAt);
+  addRecent(it);
+  playing = { tab: S.tab, items: it.t === 'live' ? null : (it.t === 'episode' ? episodeQueue(it) || itemsL.items : [it]) };
+  if (NATIVE) Android.play(JSON.stringify(msg));
+  else { toast('▶ ' + esc(it.n) + '<br><small style="color:#8d9ab3">' + esc(it.u.slice(0, 80)) + '</small>', 3000); }
+}
+/** what the player gets: the list to zap through (+ for live: the list you came from and favorites) */
+function playMsg(it, startAt) {
+  const pl = activePl() || {};
+  const list = itemsL.items;
+  const msg = { start: startAt || 0, ua: it.a || pl.ua || '', live: it.t === 'live', autoNext: it.t === 'episode' && settings.autoNext, prefs: playerPrefs() };
+  if (it.t === 'live') {
+    // two lists the player can switch between (OK → ◀ ▶): the one you came from, and favorites.
+    // Watching from Favorites = zapping through favorites only.
+    const fromFav = S.tab === 'fav';
+    const favList = favs().filter((x) => x.t === 'live').map(liveFull);
+    const all = fromFav ? sortedAll() : list.filter((x) => x.t === 'live');
+    const cur = fromFav ? favList : all;
+    msg.views = { all: all.map(toPlayer), fav: favList.map(toPlayer) };
+    msg.view = fromFav ? 'fav' : 'all';
+    msg.allName = fromFav || !catsL.cur || catsL.cur.id === '*' ? t('All channels') : catsL.cur.name;
+    msg.index = Math.max(0, cur.findIndex((x) => x.u === it.u));
+    msg.list = msg.views[msg.view];
+    store.set('last.' + (activePl() || {}).id, it.u);
+  } else {
+    const queue = episodeQueue(it) || (it.t === 'episode' ? list : [it]);
+    msg.list = queue.map(toPlayer);
+    msg.index = Math.max(0, queue.findIndex((x) => x.u === it.u));
+  }
+  return msg;
+}
+/** from "Continue watching": the whole series in order, so the next episodes follow (not the other series in that list) */
+function episodeQueue(it) {
+  const x = it.t === 'episode' && it.ser && LIB.get(it.ser);
+  return x ? libEps(x) : null;
+}
+/** all live channels in the order the "Channel order" setting gives */
+function sortedAll() {
+  return liveAll(false);
+}
+window.onPlayerClosed = (r) => {
+  if (!playing) return;
+  // favorites changed in the player (★ in its options): the live part of the list is replaced in the player's order
+  if (Array.isArray(r.favs)) {
+    const keep = favs().filter((x) => x.t !== 'live');
+    const live = r.favs.map((u) => (C && C.live.items.find((x) => x.u === u)) || favs().find((x) => x.u === u)).filter(Boolean).map(slim);
+    store.set(favKey(), [...live, ...keep]);
+    memo.clear();
+  }
+  const it = playing.items ? playing.items.find((x) => x.u === r.u) : ((C && C.live.items.find((x) => x.u === r.u)) || favs().find((x) => x.u === r.u));
+  // episodes the player saw through to the credits / the end (several when the next one played by itself)
+  const seen = Array.isArray(r.seen) ? r.seen : [];
+  if (seen.length) setSeen(seen, true);
+  if (it && it.t !== 'live' && !seen.includes(it.u)) savePos(it.u, r.pos, r.dur);
+  if (it && it.t === 'live') store.set('last.' + (activePl() || {}).id, it.u);   // the channel zapped to in the player
+  if (playing.tab === S.tab) {
+    if (S.tab === 'fav') render();
+    const i = it ? itemsL.items.findIndex((x) => x.u === it.u) : -1;
+    if (i >= 0) itemsL.select(i);
+    if (it && it.t !== 'live') addRecent(it);
+    refreshSeen();
+  }
+  playing = null;
+};
+// ---------- archive (catch-up) ----------
+/** URL for a past moment; the player fills {utc} {lutc} {duration} {Y}{m}{d}{H}{M}{S} (and re-fills them on every ±30s jump) */
+function catchupTpl(it) {
+  if (!it || !it.x || !it.cd) return '';
+  const u = it.u;
+  const cs = (it.cs || '').replace(/\$\{start\}|\{start\}|\$\{utc\}/g, '{utc}').replace(/\$\{timestamp\}|\$\{now\}|\{now\}|\$\{lutc\}/g, '{lutc}')
+    .replace(/\$\{duration\}/g, '{duration}');
+  switch (it.x) {
+    case 'shift': return u + (u.includes('?') ? '&' : '?') + 'utc={utc}&lutc={lutc}';
+    case 'append': return cs ? u + cs : '';
+    case 'default': return cs;
+    case 'flussonic': case 'flussonic-hls': case 'fs': return u.replace(/\/(video|index|mono)\.m3u8/, '/$1-{utc}-{duration}.m3u8');
+  }
+  return cs ? (/^https?:/.test(cs) ? cs : u + cs) : '';
+}
+function playArchive(it, startMs, endMs, title) {
+  const pl = activePl() || {};
+  addRecent(it);
+  const x = { n: it.n, u: it.u, l: it.l || '', e: it.e || '', s: it.s || '', arc: { tpl: catchupTpl(it), start: startMs, end: endMs || 0, t: title || '', days: it.cd } };
+  playing = { list: [it], tab: S.tab };
+  if (NATIVE) Android.play(JSON.stringify({ list: [x], index: 0, ua: it.a || pl.ua || '', live: true, prefs: playerPrefs() }));
+  else toast('⏪ ' + t('{name} from {time}', { name: esc(it.n), time: hm(startMs) }));
+}
+/** Long OK on a channel (or its ◀◀ button): the channel's programmes by day — earlier ones play from the archive
+ *  (the one on now from its start), later ones say when they start. Opens on today, on the programme on now. */
+async function openArchive(it) {
+  if (!it || it.t !== 'live') return;
+  const hasArc = !!catchupTpl(it);
+  const now = Date.now(), days = hasArc ? Math.min(it.cd, 7) : 0, from = now - days * 86400e3;
+  let progs = [];
+  if (NATIVE) {
+    const q = '&ids=' + encodeURIComponent(it.e || '') + '&sids=' + (it.s || '');
+    try {
+      const [past, next] = await Promise.all([
+        hasArc ? fetch('/epg?past=' + Math.round(from) + q).then((r) => r.json()) : {},
+        fetch('/epg?max=60' + q).then((r) => r.json()),
+      ]);
+      const seen = new Set();
+      progs = [...(past[ek(it)] || []), ...(next[ek(it)] || [])].filter((p) => !seen.has(p[0]) && seen.add(p[0])).sort((a, b) => a[0] - b[0]);
+    } catch (e) {}
+  }
+  if (!hasArc && !progs.length) { toast(t('No archive and no programme guide for this channel')); return; }
+  const midnight = (t) => { const d = new Date(t); d.setHours(0, 0, 0, 0); return d.getTime(); };
+  // days: as far back as the archive goes … today … and ahead as far as the guide goes
+  const last = progs.length ? midnight(progs[progs.length - 1][0]) : midnight(now);
+  const dayStarts = [];
+  for (let t = midnight(now) - days * 86400e3; t <= Math.max(last, midnight(now)); t += 86400e3) dayStarts.push(midnight(t + 3600e3));
+  const today = midnight(now);
+  const dayName = (ts) => (ts === today ? t('Today') : ts === midnight(today - 43200e3) ? t('Yesterday') : ts === midnight(today + 129600e3) ? t('Tomorrow')
+    : dayFmt(ts, { weekday: 'short', day: 'numeric', month: 'numeric' }));
+  let dayIdx = Math.max(0, dayStarts.indexOf(today));
+  const draw = (focusSel) => {
+    const d0 = dayStarts[dayIdx], d1 = d0 + 86400e3;
+    const day = progs.filter((p) => p[0] < d1 && p[1] > Math.max(d0, from));
+    const row = (p) => {
+      const later = p[0] > now, onNow = p[0] <= now && p[1] > now;
+      return `<div class="arcp ${later ? 'later' : ''}" data-f data-act="aProg" data-i="${progs.indexOf(p)}" ${onNow ? 'data-now' : ''}><span class="t">${hm(p[0])}</span>
+        <span class="tw"><span class="ti" dir="auto">${esc(p[2])}</span><small dir="auto">${t('{n} min', { n: Math.round((p[1] - p[0]) / 60e3) })}${p[3] ? ' · ' + esc(p[3]) : ''}</small></span>${onNow ? `<em>${t('on now')}${hasArc ? ' · ' + t('from the start') : ''}</em>` : later ? '<em class="lt">' + t('later') + '</em>' : ''}</div>`;
+    };
+    modal(`<h2 dir="auto"><span class="ar">◀◀</span> ${esc(it.n)}</h2>
+      <div class="seg arcdays">${dayStarts.map((ts, i) => `<button class="btn ${i === dayIdx ? 'on' : ''}" data-f data-act="aDay" data-i="${i}">${dayName(ts)}</button>`).join('')}</div>
+      <div class="arclist">${day.length ? day.map(row).join('') : `<p class="hint">${progs.length ? t('No programmes on this day.') : t('No programme guide for this channel — jump back by time:')}</p>`}</div>
+      ${hasArc ? `<div class="btns arcago"><span class="hint">${t('Jump back:')}</span>${[10, 30, 60, 120, 180, 360].map((m) => `<button class="btn" data-f data-act="aAgo" data-m="${m}">${m < 60 ? t('{n} min', { n: m }) : m === 60 ? t('1 h') : t('{n} h', { n: m / 60 })}</button>`).join('')}</div>` : ''}
+      <div class="foot"><span class="hint" style="margin-right:auto">${hasArc ? t('Earlier programmes play from the archive · while watching: ◀ ▶ = 30 sec, ▼ = live') : t('This channel has no archive')}</span><button class="btn" data-f data-act="mCancel">${t('Close')}</button></div>`, {
+      aDay: (el) => { dayIdx = Number(el.dataset.i); draw(`[data-act=aDay][data-i="${dayIdx}"]`); },
+      aProg: (el) => {
+        const p = progs[Number(el.dataset.i)];
+        if (p[0] > Date.now()) return toast(t('Starts at {time}', { time: hm(p[0]) }), 1800);
+        if (!hasArc) return toast(t('This channel has no archive'), 1800);
+        closeModal(); playArchive(it, p[0], p[1], p[2]);
+      },
+      aAgo: (el) => { closeModal(); playArchive(it, Date.now() - Number(el.dataset.m) * 60e3, 0, ''); },
+      mCancel: closeModal,
+    });
+    const f = document.querySelector(focusSel || (progs.length ? '.arcp[data-now]' : '[data-act=aAgo]')) || document.querySelector('.arcp') || document.querySelector(`[data-act=aDay][data-i="${dayIdx}"]`);
+    focus(f);
+    if (f && f.classList.contains('arcp')) f.scrollIntoView({ block: 'center' });
+  };
+  draw();
+}
+
+let playing = null;
+function playItem(it) {
+  if (!it) return;
+  if (it.t === 'series') return openSeries(it);
+  const p = positions()[it.u];
+  if (p && it.ser) return play(it, p.pos);   // "Continue watching": one OK, straight back to where it stopped
+  if (p && it.t !== 'live') return askResume(it, p);
+  play(it, 0);
+}
+function askResume(it, p) {
+  modal(`<h2 dir="auto">${esc(it.n)}</h2><p>${t('You stopped at {pos} of {dur}.', { pos: fmtDur(p.pos), dur: fmtDur(p.dur) })}</p>
+    <div class="foot"><button class="btn" data-f data-act="mStart">${t('From start')}</button><button class="btn pri" data-f data-act="mResume">▶ ${t('Resume')}</button></div>`,
+    { mResume: () => { closeModal(); play(it, p.pos); }, mStart: () => { closeModal(); play(it, 0); } }, 'mResume');
+}
+
+// ---------- search ----------
+let searchTimer = 0;
+function runSearch() {
+  const q = $('q').value.trim().toLowerCase();
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => {
+    searchResults = [];
+    // digits: the channel with that number comes first (so "7" finds channel 7 too)
+    const byNum = /^\d+$/.test(q) && C ? C.live.items.find((it) => numOf(it) === Number(q)) : null;
+    if (byNum) searchResults.push(byNum);
+    if (q.length >= 2 && C) for (const t of ['live', 'movie', 'series']) {
+      let n = 0;
+      for (const it of C[t].items) { if (it !== byNum && it.n && it.n.toLowerCase().includes(q)) { searchResults.push(it); if (++n >= 400) break; } }
+    }
+    S.pos.search = { cat: 0, item: 0 };
+    const p = provider();
+    catsL.emptyText = q.length >= 2 || byNum !== null ? t('No matches.') : q ? t('Keep typing…') : t('Type above to search everything.');
+    catsL.set(p.cats, 0);
+    fillItems(0);
+  }, 300);
+}
+
+// ---------- settings: sections on the left (▲▼ moves between them, the page follows), the rows on the right ----------
+// a dot by the value = changed from how the app came (language follows the TV, so it doesn't count)
+const changed = (p) => p.k !== 'lang' && DEFAULTS[p.k] !== undefined && settings[p.k] !== DEFAULTS[p.k];
+const optRow = (p) => `<div class="opt" data-f data-act="pref" data-k="${p.k}"><div>${esc(t(p.label))}<small>${esc(t(p.small))}</small></div><span class="val">${changed(p) ? '<i class="chg"></i>' : ''}${esc(prefLabel(p))}</span></div>`;
+const actRow = (act, label, small, val, extra) => `<div class="opt" data-f data-act="${act}" ${extra || ''}><div>${t(label)}<small>${t(small)}</small></div><span class="val">${val}</span></div>`;
+function settingsPage(sec) {
+  const act = activePl(), rows = PREFS.filter((p) => p.sec === sec).map(optRow).join('');
+  const ago = (ts) => { const m = Math.round((Date.now() - ts) / 60e3); return m < 1 ? t('just now') : m < 60 ? t('{n} min ago', { n: m }) : m < 1440 ? t('{n} h ago', { n: Math.round(m / 60) }) : m < 2880 ? t('yesterday') : t('{n} days ago', { n: Math.round(m / 1440) }); };
+  if (sec === 'playlists') {
+    const pls = playlists.map((p) => `<div class="plrow"><div class="pl ${act && p.id === act.id ? 'active' : ''}" data-f data-act="usePl" data-id="${p.id}"><span class="dot"></span>
+        <div class="info"><b dir="auto">${esc(p.name)}</b><small>${act && p.id === act.id ? t('In use') + ' · ' : ''}${p.type === 'local' ? t('Videos from the phone, this TV and USB') : p.type === 'xtream' ? 'Xtream · ' + esc(p.user) + ' @ ' + esc(p.server.replace(/^https?:\/\//, '')) : 'M3U · ' + esc(p.url.replace(/^https?:\/\//, '').slice(0, 40))}</small></div></div>
+        ${p.type === 'local' ? '' : `<button class="btn" data-f data-act="editPl" data-id="${p.id}">${t('Edit')}</button>`}<button class="btn danger" data-f data-act="delPl" data-id="${p.id}">${t('Delete')}</button></div>`).join('');
+    const info = C && C.info;
+    return `<h2>${t('Your playlists')}</h2>${pls}<button class="btn pri" data-f data-act="addPl" style="margin:2px 0 10px">${t('+ Add playlist')}</button>
+      ${act && C && act.type !== 'local' ? `<p class="hint" style="margin:0 0 14px">${t('{a} channels · {b} movies · {c} series', { a: C.live.items.length.toLocaleString(), b: C.movie.items.length.toLocaleString(), c: C.series.items.length.toLocaleString() })} · ${t('updated {ago}', { ago: ago(C.at) })}${info && info.exp ? ' · ' + t('account until {date}', { date: dayFmt(info.exp) }) : ''}</p>` : ''}
+      ${act && act.type === 'local' ? '' : `<h2>${t('Keeping it up to date')}</h2>${rows}
+      ${actRow('refresh', 'Refresh the playlist now', 'Downloads it again in the background', '↻')}`}`;
+  }
+  if (sec === 'player') {
+    return `<h2>${t('Player')}</h2>${rows}
+      ${act && act.type === 'xtream' ? actRow('fmt', 'Live stream format', "Xtream only. Try HLS if channels stutter or won't start", settings.fmt === 'm3u8' ? 'HLS' : 'MPEG-TS') : ''}`;
+  }
+  if (sec === 'remote') {
+    return `<h2>${t('Remote')}</h2>${rows}
+      <h2 style="margin-top:14px">${t('The remote while watching')}</h2>
+      <div class="keys">
+        <span>${settings.updown === 'zap' ? 'OK' : 'OK ▲ ▼'}</span><span>${t('browse channels: what’s on now, ◀ ▶ earlier / later, OK to watch (earlier = from the archive)')}</span>
+        <span>${settings.updown === 'zap' ? '▲ ▼ CH+ CH−' : 'CH+ CH−'}</span><span>${t('switch channel at once')}</span>
+        <span>◀</span><span>${t('channel list · hold OK on a channel there: its archive')}</span>
+        <span>0</span><span>${t('previous channel')}</span>
+        <span>▶</span><span>${t('show info · again: audio / subtitles / picture')}</span>
+        <span>0–9</span><span>${t('go to a channel number')}</span>
+        <span>${t('Back')}</span><span>${t("close what's open, then leave")}</span>
+        <span>${t('◀ ▶ in archive')}</span><span>${t('30 seconds back / forward · ▼ back to live')}</span>
+      </div>`;
+  }
+  if (sec === 'about') {
+    const epgStatus = NATIVE ? Android.epgStatus() : '';
+    return `<h2>${t('Programme guide')}</h2>
+      ${actRow('epg', 'Reload the programme guide', esc(C && C.epg ? C.epg.replace(/^https?:\/\//, '').slice(0, 50) : act && act.type === 'xtream' ? t('From the Xtream server, per channel') : t('No guide link — add one in the playlist')), esc(epgStatus || (C && C.epg ? '…' : '')))}
+      <h2 style="margin-top:14px">${t('Data')}</h2>
+      ${actRow('clearCache', 'Clear saved data', 'Saved playlists and guide are downloaded again. Favorites and settings stay', '⌫')}
+      ${actRow('resetSettings', 'Reset all settings', 'Back to how the app came — playlists and favorites stay', '↺')}
+      <p class="hint" style="margin-top:14px">Retro Antenna ${NATIVE ? Android.version() : 'preview'} · ${t('your own IPTV player')}</p>`;
+  }
+  if (sec === 'display') {
+    const cur = LOGOS[logoOf(settings.icon)];
+    return `<h2>${t('Display')}</h2>${rows}
+      <div class="pickrow"><div>${t('App icon & colour')}<small>${t('The icon on the TV home screen, and the colour of focus and buttons in the app and the player. The home screen may take a few seconds to change')}</small></div>
+        <div class="picker">${Object.keys(ZLOGO.shapes).map((sk) => { const k = sk + '_' + cur.colour;
+          return `<div class="ic ${cur.shape === sk ? 'on' : ''}" data-f data-act="icon" data-v="${k}">${logoSvg(k)}${t(LOGOS[k].name)}</div>`; }).join('')}</div>
+        <div class="swatches">${Object.entries(ZLOGO.colours).map(([ck, c]) => `<div class="swc ${cur.colour === ck ? 'on' : ''}" data-f data-act="icon" data-v="${cur.shape}_${ck}">
+          <i style="background:${c.bg}"></i>${t(c.name)}</div>`).join('')}</div></div>`;
+  }
+  if (sec === 'content') {
+    const ask = NATIVE && settings.localScan && !Android.mediaAccess();
+    const kinds = { drive: 'Google Drive', m3u: 'M3U', dir: t('Web folder'), file: t('Video') };
+    return `<h2>${t('Content')}</h2>
+      ${actRow('addContent', 'Add from your phone', 'Scan a code with the phone, then paste a link or send videos', '📱')}
+      <h2 style="margin-top:14px">${t('Added from the phone')}</h2>
+      ${srcList().length ? srcList().map((s) => `<div class="plrow"><div class="pl" data-f data-act="srcRefresh" data-id="${s.id}"><span class="dot"></span>
+        <div class="info"><b dir="auto">${esc(s.name)}</b><small>${esc(kinds[s.kind] || s.kind)} · ${s.at ? t('updated {ago}', { ago: ago(s.at) }) + ' · ' : ''}${t('OK = refresh')}</small></div></div>
+        <button class="btn danger" data-f data-act="srcRm" data-id="${s.id}">${t('Remove')}</button></div>`).join('') : `<p class="hint" style="margin:0 0 10px">${t('Nothing added yet')}</p>`}
+      ${((ups) => (ups.length ? `<h2 style="margin-top:14px">${t('Videos sent from the phone')}</h2>` + ups.map((f) => `<div class="plrow"><div class="pl"><span class="dot"></span>
+        <div class="info"><b dir="auto">${esc(f.name.replace(/\.[^.]+$/, ''))}</b><small dir="auto">${esc(f.cat || t('My movies'))} · ${f.size >= 1073741824 ? (f.size / 1073741824).toFixed(1) + ' GB' : Math.max(1, Math.round(f.size / 1048576)) + ' MB'}</small></div></div>
+        <button class="btn danger" data-f data-act="upDel" data-path="${esc(f.path)}">${t('Delete')}</button></div>`).join('') : ''))(NATIVE ? JSON.parse(Android.uploads()) : [])}
+      ${tgSection()}
+      <h2 style="margin-top:14px">${t('This TV')}</h2>${rows}
+      ${ask ? actRow('askMedia', 'Allow reading this TV’s videos', 'Android asks once; without it only videos sent from the phone show up', '💾') : ''}`;
+  }
+  if (sec === 'channels') {
+    const e = getEdit(), nh = e.hide.length + e.hideCat.length;
+    return `<h2>${t('Channels & guide')}</h2>${rows}
+      <h2 style="margin-top:14px">${t('Your channel list')}</h2>
+      ${C ? actRow('editCh', 'Edit channel list', 'Hide channels and categories, move them, give a channel its number', '✎') : ''}
+      ${nh ? actRow('unhideAll', 'Show hidden channels', 'Everything you hid comes back', t('{n} hidden', { n: nh })) : ''}
+      ${e.order.length || e.catOrder.length ? actRow('resetOrder', 'Reset my order', 'Back to the playlist order', '↺') : ''}`;
+  }
+  return `<h2>${t(SECTIONS.find((s) => s[0] === sec)[1])}</h2>${rows}`;
+}
+// ---------- channel editing (Settings → Channels & guide → Edit channel list) ----------
+let carry = null;   // the channel or category being moved: {L: the list, it}
+function startEdit() {
+  S.edit = true; carry = null; memo.clear();
+  S.pos.live = { cat: 0, item: 0 };
+  setTab('live');
+  focus(itemsL.items.length ? itemsL.el : catsL.el);
+}
+function endEdit() {
+  S.edit = false; carry = null; memo.clear();
+  $('browse').classList.remove('editing');
+  S.tab = 'settings'; S.setSec = 'channels';
+  render();
+  focus(document.querySelector('[data-act=editCh]'));
+}
+function confirmEdit(title, text, change, back) {
+  modal(`<h2>${t(title)}</h2><p>${t(text)}</p>
+    <div class="foot"><button class="btn" data-f data-act="mNo">${t('Cancel')}</button><button class="btn pri" data-f data-act="mYes">${t('Yes')}</button></div>`, {
+    mNo: closeModal,
+    mYes: () => { const e = getEdit(); change(e); saveEdit(e); closeModal(); renderSettings(); focus(document.querySelector('[data-act=' + back + ']') || document.querySelector('[data-act=editCh]')); },
+  }, 'mNo');
+}
+function editGuide(it) {
+  const e = getEdit();
+  $('detail').innerHTML = `<div class="editg"><div class="dname">${t('Editing channels')}</div>
+    ${it ? `<div class="meta"><span dir="auto">${esc(it.n)}</span>${numOf(it) ? '<span>' + t('Channel {n}', { n: numOf(it) }) + '</span>' : '<span>' + t('Hidden') + '</span>'}</div>` : ''}
+    <div class="keys" style="margin-top:12px">
+      <span>OK</span><span>${t(carry ? 'put it here' : 'options: move, number, hide')}</span>
+      <span>▲ ▼</span><span>${t(carry ? 'move it' : 'choose')}</span>
+      <span>${t('Back')}</span><span>${t(carry ? 'cancel the move' : 'done')}</span>
+    </div>
+    ${e.hide.length + e.hideCat.length ? `<p class="hint" style="margin-top:12px">${t('{n} hidden', { n: e.hide.length + e.hideCat.length })}</p>` : ''}
+    <button class="btn pri" data-f data-act="editDone" style="margin-top:8px">✓ ${t('Done')}</button></div>`;
+}
+/** a small menu in the style of the setting picker */
+function menu(title, sub, opts) {
+  modal(`<h2 dir="auto">${esc(title)}</h2>${sub ? `<p class="hint" style="margin:-4px 0 12px">${esc(sub)}</p>` : ''}
+    <div class="choices">${opts.map((o, i) => `<div class="choice" data-f data-act="menuPick" data-i="${i}"><span>${esc(o[0])}</span><b></b></div>`).join('')}</div>`, {
+    menuPick: (el) => { closeModal(); opts[Number(el.dataset.i)][1](); },
+  }, null);
+}
+function chanMenu(it) {
+  if (!it) return;
+  const e = getEdit(), hid = e.hide.includes(it.u), n = numOf(it);
+  menu(it.n, n ? t('Channel {n}', { n }) : t('Hidden'), [
+    [t('Move'), () => startCarry(itemsL, it)],
+    [t('Give it a number…'), () => askNumber(it)],
+    ...(n !== 1 ? [[t('Move to the top'), () => { placeChannel(it, liveAll(false)[0]); reEdit(it); }]] : []),
+    [hid ? t('Show') : t('Hide'), () => { const x = getEdit(); x.hide = hid ? x.hide.filter((u) => u !== it.u) : [...x.hide, it.u]; saveEdit(x); reEdit(it); }],
+    [isFav(it) ? t('Remove from favorites') : '★ ' + t('Add to favorites'), () => { toggleFav(it); reEdit(it); }],
+  ]);
+}
+function catMenu(c) {
+  if (!c) return;
+  if (c.id === '*') return focus(itemsL.el);
+  const e = getEdit(), hid = e.hideCat.includes(c.id);
+  menu(c.name, t('{n} channels', { n: c.count }), [
+    [t('Its channels'), () => focus(itemsL.el)],
+    [t('Move'), () => startCarry(catsL, c)],
+    [hid ? t('Show') : t('Hide'), () => { const x = getEdit(); x.hideCat = hid ? x.hideCat.filter((id) => id !== c.id) : [...x.hideCat, c.id]; saveEdit(x); reEditCat(c); }],
+  ]);
+}
+/** redraws both lists keeping the cursor on the same channel / category */
+function reEdit(it) {
+  const p = provider(), cats = p.cats, ci = Math.max(0, cats.findIndex((c) => catsL.cur && c.id === catsL.cur.id));
+  catsL.keep(cats, ci);
+  const items = p.items(catsL.cur);
+  itemsL.keep(items, Math.max(0, items.findIndex((x) => x.u === it.u)));
+  $('itemsCount').textContent = items.length ? items.length.toLocaleString() : '';
+  renderDetail(); savePosState();
+  focus(itemsL.el);
+}
+function reEditCat(c) {
+  const p = provider();
+  catsL.keep(p.cats, Math.max(0, p.cats.findIndex((x) => x.id === c.id)));
+  const items = p.items(catsL.cur);
+  itemsL.keep(items, 0); renderDetail(); savePosState();
+  focus(catsL.el);
+}
+function startCarry(L, it) {
+  // what it was before, so Back can put everything back
+  carry = { L, it, undo: JSON.stringify({ e: store.get(editKey(), {}), f: favs(), sort: settings.sort }) };
+  $('browse').classList.add('carrying');
+  L.rerender(); renderDetail(); focus(L.el);
+  toast(t('▲▼ move it · OK puts it here'));
+}
+function dropCarry() {
+  const L = carry.L, it = carry.it;
+  carry = null;
+  $('browse').classList.remove('carrying');
+  if (L === itemsL) reEdit(it); else reEditCat(it);
+  toast(t('Saved'), 1200);
+}
+/** Back while moving: the channel / category goes back to where it was */
+function cancelCarry() {
+  const L = carry.L, it = carry.it, u = JSON.parse(carry.undo);
+  carry = null;
+  $('browse').classList.remove('carrying');
+  store.set(favKey(), u.f);
+  if (settings.sort !== u.sort) { settings.sort = u.sort; store.set('settings', settings); }
+  saveEdit(u.e);
+  if (L === itemsL) reEdit(it); else reEditCat(it);
+  toast(t('Move cancelled'), 1500);
+}
+function carryStep(d) {
+  const L = carry.L, it = carry.it, j = Math.max(L === catsL ? 1 : 0, Math.min(L.items.length - 1, L.idx + d));
+  if (j === L.idx) return;
+  if (L === itemsL && S.tab === 'fav') {
+    // favorites: their own order (also the order the player zaps through them)
+    const f = favs(), target = L.items[j].u, a = f.findIndex((x) => x.u === it.u);
+    const [me] = f.splice(a, 1), tb = f.findIndex((x) => x.u === target);
+    f.splice(d < 0 ? tb : tb + 1, 0, me);
+    store.set(favKey(), f); memo.clear();
+    const items = provider().items(catsL.cur);
+    L.keep(items, items.findIndex((x) => x.u === it.u));
+  } else if (L === itemsL) {
+    // before the channel it passes going up, after it going down
+    const next = d < 0 ? L.items[j] : L.items[j + 1] || null;
+    const all = liveAll(true), after = d > 0 && !next ? all[all.indexOf(L.items[j]) + 1] || null : next;
+    placeChannel(it, after);
+    const items = provider().items(catsL.cur);
+    L.keep(items, items.findIndex((x) => x.u === it.u));
+  } else {
+    const ids = catsL.items.filter((c) => c.id !== '*').map((c) => c.id), from = ids.indexOf(it.id), to = Math.max(0, j - 1);
+    ids.splice(from, 1); ids.splice(to, 0, it.id);
+    const e = getEdit(); e.catOrder = ids; saveEdit(e);
+    const cats = provider().cats;
+    L.keep(cats, cats.findIndex((c) => c.id === it.id));
+  }
+  renderDetail();
+}
+function askNumber(it) {
+  const max = liveAll(false).length;
+  modal(`<h2 dir="auto">${esc(it.n)}</h2><label>${t('Channel number (1–{n})', { n: max })}</label>
+    <input id="fNum" inputmode="numeric" enterkeyhint="done" data-f value="${numOf(it) || ''}">
+    <div class="foot"><button class="btn" data-f data-act="mNo">${t('Cancel')}</button><button class="btn pri" data-f data-act="mYes">${t('Save')}</button></div>`, {
+    mNo: closeModal,
+    mYes: () => {
+      const n = parseInt($('fNum').value, 10);
+      if (!(n >= 1)) { toast(t('Type a number')); return focus($('fNum')); }
+      closeModal();
+      const x = getEdit();
+      if (x.hide.includes(it.u)) { x.hide = x.hide.filter((u) => u !== it.u); saveEdit(x); }
+      const vis = liveAll(false).filter((y) => y.u !== it.u);
+      placeChannel(it, vis[Math.min(n, vis.length + 1) - 1] || null);
+      reEdit(it);
+      toast(t('{name} is now channel {n}', { name: it.n, n: numOf(it) }));
+    },
+  }, 'fNum');
+}
+/** OK on a setting: a small window with all its choices (the current one ✓ and focused) — OK picks, Back cancels */
+// ---------- Telegram (Settings → Content): channels the PC's library server streams from (tools/telegram/tg.js) ----------
+// The PC holds the Telegram login; this screen picks channels from the user's own list and, inside a channel, which
+// series to show (a channel often carries several) and under what name. All through settings.libUrl + /tg/api/….
+let TG = null;   // {ready, sources} | {error} — the PC's answer, asked again each time the section opens
+const tgApi = (path) => get(settings.libUrl.replace(/\/+$/, '') + '/tg/api/' + path, '', true);
+function tgSection() {
+  if (!settings.libUrl) return '';
+  if (!TG) { tgApi('status').then((r) => { TG = r; }, () => { TG = { error: true }; }).then(() => { if (S.tab === 'settings' && S.setSec === 'content') { const f = document.querySelector('.focus'), a = f && f.dataset.act; renderSettings(); if (a) focus(document.querySelector(`#spane [data-act=${a}]`)); } }); }
+  const head = `<h2 style="margin-top:14px">${t('Telegram')}</h2>`;
+  if (!TG) return head + `<p class="hint" style="margin:0 0 10px">${t('Checking…')}</p>`;
+  if (TG.error) return head + `<p class="hint" style="margin:0 0 10px">${t('The PC isn’t answering — Telegram works through the PC, so it has to be on')}</p>`;
+  if (!TG.ready) return head + `<p class="hint" style="margin:0 0 10px">${t('Not connected. On your phone open {url} and log in', { url: '<b dir="ltr">' + esc(settings.libUrl.replace(/\/+$/, '')) + '/telegram</b>' })}</p>`;
+  return head + TG.sources.map((s) => `<div class="plrow"><div class="pl" data-f data-act="tgOpen" data-chat="${esc(s.chat)}" data-title="${esc(s.title)}"><span class="dot"></span>
+      <div class="info"><b dir="auto">${esc(s.title)}</b><small dir="auto">${esc(s.series.filter(Boolean).join(' · '))} · ${t('OK = choose series')}</small></div></div></div>`).join('')
+    + actRow('tgAdd', 'Add a Telegram channel', 'From the channels and groups you’re in', '✈');
+}
+/** the user's channels / groups → pick one → its series */
+async function tgAdd() {
+  toast('<span class="spin"></span>' + t('Loading your channels…'), 15000);
+  let list;
+  try { list = await tgApi('dialogs'); } catch (e) { toast(t('The PC isn’t answering')); return; }
+  toast('', 1);
+  modal(`<h2>${t('Add a Telegram channel')}</h2><div class="choices">${list.map((d, i) => `<div class="choice" data-f data-act="tgPick" data-i="${i}"><span dir="auto">${esc(d.title)}</span><b></b></div>`).join('')
+    || `<p class="hint">${t('Nothing here')}</p>`}</div>`, {
+    tgPick: (el) => { const d = list[Number(el.dataset.i)]; tgGroups(d.id, d.title); },
+  });
+}
+/** a channel's videos split into series: OK turns one on / off, ✎ renames it, Save keeps the choice */
+async function tgGroups(chat, title) {
+  toast('<span class="spin"></span>' + t('Reading the channel…'), 30000);
+  let groups;
+  try { groups = await tgApi('groups?chat=' + encodeURIComponent(chat)); } catch (e) { toast(t('The PC isn’t answering')); return; }
+  toast('', 1);
+  if (!groups.length) { toast(t('No videos in this channel')); return; }
+  const draw = (focusI, focusAct) => {
+    modal(`<h2 dir="auto">${esc(title)}</h2><p class="hint" style="margin:-4px 0 12px">${t('Series found in the channel — OK to show or hide one, ✎ to rename it')}</p>
+      <div class="tglist">${groups.map((g, i) => `<div class="plrow"><div class="pl ${g.on ? 'active' : ''}" data-f data-act="tgTog" data-i="${i}"><span class="dot"></span>
+        <div class="info"><b dir="auto">${g.on ? '✓ ' : ''}${esc(g.name)}</b><small dir="auto">${t('{n} videos', { n: g.count })} · ${esc(g.sample.slice(0, 50))}</small></div></div>
+        <button class="btn" data-f data-act="tgRen" data-i="${i}">✎</button></div>`).join('')}</div>
+      <div class="foot"><button class="btn" data-f data-act="mCancel">${t('Cancel')}</button><button class="btn pri" data-f data-act="tgSave">${t('Save')}</button></div>`, {
+      tgTog: (el) => { const i = Number(el.dataset.i); groups[i].on = !groups[i].on; draw(i, 'tgTog'); },
+      tgRen: (el) => {
+        const i = Number(el.dataset.i), g = groups[i];
+        modal(`<h2>${t('Series name')}</h2><input id="tgName" enterkeyhint="done" data-f dir="auto" value="${esc(g.name)}">
+          <div class="foot"><button class="btn" data-f data-act="tgBack">${t('Cancel')}</button><button class="btn pri" data-f data-act="tgOk">${t('OK')}</button></div>`, {
+          tgBack: () => draw(i, 'tgRen'),
+          tgOk: () => { const v = $('tgName').value.trim(); if (v) { g.name = v; g.on = true; } draw(i, 'tgRen'); },
+        }, 'tgName');
+      },
+      mCancel: () => closeModal(),
+      tgSave: async () => {
+        const on = groups.filter((g) => g.on).map((g) => ({ key: g.key, name: g.name }));
+        toast('<span class="spin"></span>' + t('Saving…'), 30000);
+        try { await tgApi('save?d=' + encodeURIComponent(JSON.stringify({ chat, title, groups: on }))); } catch (e) { toast(t('The PC isn’t answering')); return; }
+        closeModal(); TG = null;
+        toast(on.length ? '✓ ' + t('Saved — the series show in Content') : t('Channel removed'));
+        renderSettings(); loadLibrary();
+      },
+    });
+    const el = focusAct && document.querySelector(`#dlg [data-act=${focusAct}][data-i="${focusI}"]`);
+    if (el) focus(el);
+  };
+  draw();
+}
+
+function pickPref(p) {
+  const label = (v) => (p.k === 'lang' ? v[1] : t(v[1]));
+  modal(`<h2>${esc(t(p.label))}</h2><p class="hint" style="margin:-4px 0 12px">${esc(t(p.small))}</p>
+    <div class="choices">${p.vals.map((v, i) => `<div class="choice ${v[0] === settings[p.k] ? 'on' : ''}" data-f data-act="pickVal" data-i="${i}"
+      ${p.k === 'lang' ? `lang="${v[0]}" dir="${RTL_LANGS.includes(v[0]) ? 'rtl' : 'ltr'}"` : ''}><span>${esc(label(v))}${p.k !== 'lang' && v[0] === DEFAULTS[p.k] ? `<small class="def">${t('default')}</small>` : ''}</span><b>${v[0] === settings[p.k] ? '✓' : ''}</b></div>`).join('')}</div>`, {
+    pickVal: (el) => { closeModal(); setPref(p, p.vals[Number(el.dataset.i)][0]); },
+  }, null);
+  focus(document.querySelector('.choice.on') || document.querySelector('.choice'));
+}
+function setPref(p, value) {
+  if (settings[p.k] === value) return focus(document.querySelector(`[data-act=pref][data-k=${p.k}]`));
+  settings[p.k] = value;
+  store.set('settings', settings);
+  // settings that change what's already on screen take effect at once
+  if (p.k === 'text') { fit(); render(); }
+  if (p.k === 'sort') memo.clear();
+  if (p.k === 'clock') tick();
+  if (p.k === 'showContent') render();
+  if (p.k === 'theme') applyTheme();
+  if (p.k === 'lang') { applyLang(); render(); tick(); }
+  if (p.k === 'epgRefresh' && C && NATIVE) afterLoad(activePl());
+  renderSettings();
+  focus(document.querySelector(`[data-act=pref][data-k=${p.k}]`));
+}
+let secTimer = 0;
+function renderSettings() {
+  const sec = S.setSec || (S.setSec = 'playlists');
+  $('settings').innerHTML = `<nav class="snav">${SECTIONS.map(([k, n]) => `<div class="sn ${k === sec ? 'on' : ''}" data-f data-sec="${k}">${t(n)}</div>`).join('')}</nav>
+    <div class="spane" id="spane">${settingsPage(sec)}</div>`;
+}
+/** focusing a section name shows its page (after a short pause, so running through the list stays smooth) */
+function showSection(sec) {
+  if (sec === S.setSec) return;
+  S.setSec = sec;
+  renderSettings();
+  focus(document.querySelector(`[data-sec="${sec}"]`));
+}
+
+function editPlaylist(pl) {
+  const x = pl || { type: 'm3u', name: '', url: '', server: '', user: '', pass: '', epg: '', ua: '' };
+  let type = x.type;
+  const draw = () => {
+    modal(`<h2>${pl ? t('Edit playlist') : t('Add playlist')}</h2>
+      <div class="seg"><button class="btn ${type === 'm3u' ? 'on' : ''}" data-f data-act="tM3u">${t('M3U link')}</button><button class="btn ${type === 'xtream' ? 'on' : ''}" data-f data-act="tXt">Xtream Codes</button></div>
+      <label>${t('Name')}</label><input id="fName" enterkeyhint="done" data-f value="${esc(x.name)}" placeholder="${t('My TV')}">
+      <div ${type === 'm3u' ? '' : 'hidden'}><label>${t('Playlist URL (m3u / m3u8)')}</label><input id="fUrl" enterkeyhint="done" data-f dir="ltr" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(x.url)}" placeholder="http://…/playlist.m3u"></div>
+      <div ${type === 'xtream' ? '' : 'hidden'}><label>${t('Server')}</label><input id="fSrv" enterkeyhint="done" data-f dir="ltr" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(x.server)}" placeholder="http://example.com:8080">
+        <div class="two"><div><label>${t('Username')}</label><input id="fUser" enterkeyhint="done" data-f dir="ltr" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(x.user)}"></div><div><label>${t('Password')}</label><input id="fPass" enterkeyhint="done" data-f dir="ltr" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(x.pass)}"></div></div></div>
+      <div class="two"><div><label>${t('EPG URL (optional, XMLTV)')}</label><input id="fEpg" enterkeyhint="done" data-f dir="ltr" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(x.epg)}" placeholder="http://…/epg.xml.gz"></div>
+        <div><label>${t('User-Agent (optional)')}</label><input id="fUa" enterkeyhint="done" data-f dir="ltr" autocapitalize="off" autocorrect="off" spellcheck="false" value="${esc(x.ua)}"></div></div>
+      <div class="err" id="fErr"></div>
+      <div class="foot"><button class="btn" data-f data-act="mCancel">${t('Cancel')}</button><button class="btn pri" data-f data-act="mSave">${t('Save')}</button></div>`, {
+      tM3u: () => { grab(); type = 'm3u'; draw(); focus(document.querySelector('[data-act=tM3u]')); },
+      tXt: () => { grab(); type = 'xtream'; draw(); focus(document.querySelector('[data-act=tXt]')); },
+      mCancel: closeModal,
+      mSave: () => {
+        grab();
+        // typed on a TV keyboard: stray spaces go, and a link without http:// gets it (instead of an error)
+        const fixUrl = (u) => { u = (u || '').replace(/\s+/g, ''); return u && !/^[a-z][a-z0-9+.-]*:\/\//i.test(u) && /\./.test(u) ? 'http://' + u : u; };
+        x.url = fixUrl(x.url); x.epg = fixUrl(x.epg);
+        // a pasted Xtream m3u link is turned into an Xtream login (gets movies/series info and the server's EPG)
+        const xt = type === 'm3u' && xtreamFromUrl(x.url);
+        if (xt) { type = 'xtream'; Object.assign(x, xt); }
+        // the error shows at the bottom and the focus goes to the field to fix
+        if (type === 'm3u' && !/^https?:\/\//i.test(x.url.trim())) { $('fErr').textContent = t('Enter the playlist link (starts with http)'); return focus($('fUrl')); }
+        if (type === 'xtream' && (!x.server.trim() || !x.user.trim() || !x.pass.trim())) {
+          $('fErr').textContent = t('Server, username and password are all needed');
+          return focus($(!x.server.trim() ? 'fSrv' : !x.user.trim() ? 'fUser' : 'fPass'));
+        }
+        const out = { id: pl ? pl.id : 'p' + Date.now().toString(36), type, name: x.name.trim() || (type === 'xtream' ? x.server.replace(/^https?:\/\//, '').split(/[:/]/)[0]
+          : x.url.replace(/^[a-z]+:\/\//i, '').split(/[:/?#]/)[0].replace(/^www\./i, '').toLowerCase() || t('My playlist')),
+          url: type === 'm3u' ? x.url.trim() : '', server: type === 'xtream' ? normServer(x.server) : '', user: x.user.trim(), pass: x.pass.trim(), epg: x.epg.trim(), ua: x.ua.trim() };
+        if (pl) playlists = playlists.map((p) => (p.id === pl.id ? out : p)); else playlists.push(out);
+        store.set('playlists', playlists);
+        store.set('active', out.id);
+        closeModal();
+        idbDel('cat:' + out.id);
+        S.tab = 'live'; S.pos = {}; S.series = null;
+        loadCatalog(true).then(() => focus(firstFocusable()));
+        render(); focus($('cats'));
+      },
+    }, pl ? 'mSave' : 'fName');
+  };
+  const grab = () => {
+    const v = (id) => ($(id) ? $(id).value : '');
+    x.name = v('fName'); x.url = v('fUrl'); x.server = v('fSrv'); x.user = v('fUser'); x.pass = v('fPass'); x.epg = v('fEpg'); x.ua = v('fUa');
+  };
+  draw();
+}
+
+// ---------- modal / toast ----------
+let modalActs = {}, modalReturn = null;
+function modal(html, acts, focusSel) {
+  if (!$('modal').classList.contains('show')) modalReturn = document.querySelector('.focus');
+  $('dlg').innerHTML = html;
+  $('dlg').classList.toggle('small', html.includes('class="choices"'));
+  modalActs = acts || {};
+  $('modal').classList.add('show');
+  focus((focusSel && (document.querySelector(`[data-act=${focusSel}]`) || $(focusSel))) || $('dlg').querySelector('[data-f]'));
+}
+function closeModal() {
+  $('modal').classList.remove('show');
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  focus(modalReturn && document.body.contains(modalReturn) ? modalReturn : null);
+}
+let toastTimer = 0;
+function toast(html, ms) {
+  $('toast').innerHTML = html;
+  $('toast').classList.toggle('show', !!html);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('toast').classList.remove('show'), ms || 2600);
+}
+
+// ---------- actions ----------
+function activate(el) {
+  flushCat(); flushItem();
+  if (!el) return;
+  // text boxes: the app's own keyboard (types in every app language — kbd.js), or the TV's (Settings → Display → Keyboard)
+  if (el.tagName === 'INPUT') { if (settings.kbd !== 'tv' && window.KB) KB.open(el); else el.focus(); return; }
+  if (el.dataset.tab) return setTab(el.dataset.tab);
+  if (el.dataset.sec) { clearTimeout(secTimer); showSection(el.dataset.sec); return focus(document.querySelector('#spane [data-f]')); }
+  if (carry) return dropCarry();
+  if (S.edit && el.vlist === catsL) return catMenu(catsL.cur);
+  if (S.edit && el.vlist === itemsL) return chanMenu(itemsL.cur);
+  if (el.vlist === catsL && catsL.cur && catsL.cur.id === ADD_CAT) return openPhoneQR();
+  if (el.vlist === catsL) { focus(itemsL.el); return; }
+  if (el.vlist === itemsL) return playItem(itemsL.cur);
+  const a = el.dataset.act, it = itemsL && itemsL.cur;
+  if (modalActs[a]) return modalActs[a](el);
+  switch (a) {
+    case 'play': return play(it, 0);
+    case 'editCh': return startEdit();
+    case 'addContent': return openPhoneQR();
+    case 'tgAdd': return tgAdd();
+    case 'tgOpen': return tgGroups(el.dataset.chat, el.dataset.title);
+    case 'upDel': {
+      const path = el.dataset.path, name = path.split('/').pop().replace(/\.[^.]+$/, ''), at = [...document.querySelectorAll('[data-act=upDel]')].indexOf(el);
+      return modal(`<h2>${t('Delete “{name}” from the TV?', { name: esc(name) })}</h2><p>${t('The video is erased from the TV’s storage. The copy on your phone stays.')}</p>
+        <div class="foot"><button class="btn" data-f data-act="mNo">${t('Cancel')}</button><button class="btn danger" data-f data-act="mYes">${t('Delete')}</button></div>`, {
+        mNo: closeModal,
+        mYes: async () => { closeModal(); const ok = NATIVE && Android.deleteUpload(path); toast(ok ? t('Deleted “{name}”', { name: esc(name) }) : t("Couldn't delete it")); await loadLibrary(); renderSettings(); focusNear('[data-act=upDel]', at); },
+      }, 'mNo');
+    }
+    case 'askMedia': if (NATIVE) Android.askMedia(); return;
+    case 'srcRm': {
+      const s = srcList().find((x) => x.id === el.dataset.id);
+      if (!s) return;
+      const at = [...document.querySelectorAll('[data-act=srcRm]')].indexOf(el);
+      return modal(`<h2>${t('Remove “{name}”?', { name: esc(s.name) })}</h2><p>${t('Its series and movies leave Content. Nothing is deleted from where they came from.')}</p>
+        <div class="foot"><button class="btn" data-f data-act="mNo">${t('Cancel')}</button><button class="btn danger" data-f data-act="mYes">${t('Remove')}</button></div>`, {
+        mNo: closeModal, mYes: () => { closeModal(); removeSource(s.id); focusNear('[data-act=srcRm]', at); },
+      }, 'mNo');
+    }
+    case 'srcRefresh': { const s = srcList().find((x) => x.id === el.dataset.id); if (s) { toast(t('Refreshing…')); refreshSource({ ...s, at: 0 }).then(() => { if (S.tab === 'settings') renderSettings(); }); } return; }
+    case 'favMove': return startCarry(itemsL, it);
+    case 'editDone': return endEdit();
+    case 'unhideAll': return confirmEdit('Show all hidden channels?', 'Every hidden channel and category shows again.', (e) => { e.hide = []; e.hideCat = []; }, 'unhideAll');
+    case 'resetOrder': return confirmEdit('Reset my order?', 'Channels go back to the playlist order. Hidden channels stay hidden.', (e) => { e.order = []; e.catOrder = []; if (settings.sort === 'custom') { settings.sort = 'playlist'; store.set('settings', settings); } }, 'resetOrder');
+    case 'start': return play(it, 0);
+    case 'resume': return play(it, (positions()[it.u] || {}).pos || 0);
+    case 'seen': {
+      const on = !isSeen(it);
+      setSeen([it.u], on);
+      toast(on ? '✓ ' + t('Marked as watched') : t('Marked as unwatched'));
+      refreshSeen();
+      return focus(document.querySelector('[data-act=seen]'));
+    }
+    case 'open': return openSeries(it);
+    case 'libNext': { const nx = libNext(it); if (nx) playItem(nx.e); return; }
+    case 'archive': return openArchive(it);
+    // the programme on now, from its beginning (through the archive)
+    case 'startOver': { const c = epgCache.get(ek(it)), now = Date.now(), p = c && c.list.find((x) => x[0] <= now && x[1] > now); if (p) playArchive(it, p[0], p[1], p[2]); return; }
+    case 'fav': {
+      toggleFav(it);
+      // on the Favorites screen a removed one leaves the list at once; the cursor stays where it was (the next one)
+      if (S.tab === 'fav' && !isFav(it)) {
+        const i = itemsL.idx, p = provider(), cats = p.cats;
+        if (!favs().length) { render(); return focus(document.querySelector('.tab.on')); }   // the last one: the empty-favorites message
+        catsL.keep(cats, Math.min(catsL.idx, Math.max(0, cats.length - 1)));
+        const items = p.items(catsL.cur);
+        itemsL.keep(items, Math.min(i, items.length - 1));
+        $('itemsCount').textContent = items.length ? items.length.toLocaleString() : '';
+        renderDetail(); savePosState();
+        return focus(items.length ? itemsL.el : document.querySelector('.tab.on'));
+      }
+      renderDetail(); return focus(document.querySelector('[data-act=fav]'));
+    }
+    case 'addPl': return editPlaylist(null);
+    case 'localOnly': {
+      // no IPTV: a playlist of the user's own videos only (Content), more can be added later in Settings
+      let pl = playlists.find((p) => p.type === 'local');
+      if (!pl) { pl = { id: 'local', type: 'local', name: t('My videos') }; playlists.push(pl); store.set('playlists', playlists); }
+      store.set('active', pl.id);
+      S.tab = 'series'; S.pos = {}; S.series = null;
+      loadCatalog(true).then(async () => { await loadLibrary(); render(); focus(firstFocusable()); });
+      return;
+    }
+    case 'editPl': return editPlaylist(playlists.find((p) => p.id === el.dataset.id));
+    case 'delPl': {
+      const pl = playlists.find((p) => p.id === el.dataset.id);
+      return modal(`<h2>${t('Delete “{name}”?', { name: esc(pl.name) })}</h2><p>${t('Its favorites and history are removed too.')}</p>
+        <div class="foot"><button class="btn" data-f data-act="mNo">${t('Keep it')}</button><button class="btn danger" data-f data-act="mYes">${t('Delete')}</button></div>`, {
+        mNo: closeModal,
+        mYes: () => {
+          playlists = playlists.filter((p) => p.id !== pl.id);
+          store.set('playlists', playlists);
+          ['fav.', 'recent.', 'edit.'].forEach((k) => localStorage.removeItem('z.' + k + pl.id));
+          idbDel('cat:' + pl.id);
+          if (store.get('active') === pl.id) store.set('active', playlists[0] ? playlists[0].id : null);
+          closeModal(); S.pos = {}; S.series = null;
+          loadCatalog(false); render(); focus(firstFocusable());
+        },
+      }, 'mNo');
+    }
+    case 'usePl':
+      store.set('active', el.dataset.id); S.pos = {}; S.series = null; epgCache.clear();
+      loadCatalog(false).then(() => { if (S.tab === 'settings') { renderSettings(); focus(document.querySelector(`[data-act=usePl][data-id="${el.dataset.id}"]`)); } });
+      renderSettings(); return focus(document.querySelector(`[data-act=usePl][data-id="${el.dataset.id}"]`));
+    case 'fmt': {
+      settings.fmt = settings.fmt === 'm3u8' ? 'ts' : 'm3u8'; store.set('settings', settings);
+      if (C && activePl() && activePl().type === 'xtream') for (const x of C.live.items) x.u = x.u.replace(/\.(ts|m3u8)$/, '.' + settings.fmt);
+      if (C) idbPut('cat:' + activePl().id, C);
+      renderSettings(); return focus(document.querySelector('[data-act=fmt]'));
+    }
+    case 'pref': return pickPref(PREFS.find((x) => x.k === el.dataset.k));
+    case 'icon':
+      const was = el.classList.contains('swc') ? 'swc' : 'ic';
+      settings.icon = el.dataset.v; store.set('settings', settings);
+      if (NATIVE) Android.setIcon(el.dataset.v);
+      applyTheme(); renderSettings();
+      toast(t('{name}: new icon and colour — the home screen updates in a few seconds', { name: t(LOGOS[el.dataset.v].name) + ' · ' + t(LOGOS[el.dataset.v].cname) }), 3000);
+      return focus(document.querySelector(`.${was}[data-act=icon][data-v=${el.dataset.v}]`));
+    case 'refresh': {
+      const pl = activePl();
+      if (!pl) return;
+      toast('<span class="spin"></span>' + t('Refreshing the playlist…'), 60000);
+      return refreshInBackground(pl).then((ok) => {
+        toast(ok !== false && C ? t('Playlist refreshed · {n} channels', { n: C.live.items.length.toLocaleString() })
+          : t("Couldn't refresh: {e} — the saved copy stays", { e: esc(lastRefreshError) }), 4000);
+        if (S.tab === 'settings') { renderSettings(); focus(document.querySelector('[data-act=refresh]')); }
+      });
+    }
+    case 'clearCache':
+      return modal(`<h2>${t('Clear saved data?')}</h2><p>${t('The playlists and the programme guide are downloaded again now. Favorites, history and settings stay.')}</p>
+        <div class="foot"><button class="btn" data-f data-act="mNo">${t('Cancel')}</button><button class="btn danger" data-f data-act="mYes">${t('Clear')}</button></div>`, {
+        mNo: closeModal,
+        mYes: async () => {
+          closeModal();
+          for (const p of playlists) await idbDel('cat:' + p.id);
+          epgCache.clear();
+          if (NATIVE) Android.clearCache();
+          toast(t('Saved data cleared — downloading again…'));
+          await loadCatalog(true);
+          renderSettings(); focus(document.querySelector('[data-act=clearCache]'));
+        },
+      }, 'mNo');
+    case 'resetSettings':
+      return modal(`<h2>${t('Reset all settings?')}</h2><p>${t('Every option goes back to how the app came. Playlists, favorites and history stay.')}</p>
+        <div class="foot"><button class="btn" data-f data-act="mNo">${t('Cancel')}</button><button class="btn danger" data-f data-act="mYes">${t('Reset')}</button></div>`, {
+        mNo: closeModal,
+        mYes: () => {
+          settings = Object.assign({}, DEFAULTS);
+          if (NATIVE) Android.setIcon(ZLOGO.def);
+          applyTheme();
+          store.set('settings', settings);
+          memo.clear(); fit(); tick(); closeModal(); render();
+          toast(t('Settings are back to the start'));
+          focus(document.querySelector('[data-act=resetSettings]'));
+        },
+      }, 'mNo');
+    case 'epg': if (NATIVE) Android.reloadEpg(); epgCache.clear(); toast(t('Reloading the programme guide…')); setTimeout(() => { if (S.tab === 'settings') { renderSettings(); focus(document.querySelector('[data-act=epg]')); } }, 1500); return;
+  }
+}
+
+function setTab(t, keepFocus) {
+  if (t === S.tab && keepFocus) return;
+  if (S.edit && t !== 'live') { S.edit = false; carry = null; memo.clear(); }
+  if (itemsL && S.tab !== 'settings' && playlists.length) savePosState();
+  S.series = null;
+  S.tab = t;
+  if (t !== 'settings') store.set('lastTab', t);
+  render();
+  if (keepFocus) return;
+  if (t === 'search') { focus($('q')); }
+  else if (t === 'settings') focus(document.querySelector(`[data-sec="${S.setSec}"]`));
+  else if (t !== 'settings' && playlists.length) focus(firstFocusable());
+}
+
+// ---------- D-pad navigation: move to the nearest focusable element in that direction ----------
+function visible(el) {
+  if (!el || el.offsetParent === null || el.closest('[hidden]')) return false;
+  if ($('modal').classList.contains('show')) return !!el.closest('#modal');
+  if (el.vlist && !el.vlist.items.length) return false;
+  return true;
+}
+const focusables = () => [...document.querySelectorAll('[data-f]')].filter(visible);
+const firstFocusable = () => (catsL && visible(catsL.el) ? catsL.el : null) || (itemsL && visible(itemsL.el) ? itemsL.el : null) || document.querySelector('#welcome:not([hidden]) [data-f]') || document.querySelector('.tab.on') || focusables()[0];
+const rectOf = (el) => (el.vlist ? el.vlist.rect() : el.getBoundingClientRect());
+let tabTimer = 0;
+function focus(el) {
+  if (el && !visible(el)) el = null;
+  el = el || firstFocusable();
+  if (!el) return;
+  document.querySelectorAll('.focus').forEach((x) => x.classList.remove('focus'));
+  el.classList.add('focus');
+  if (document.activeElement && document.activeElement.tagName === 'INPUT' && document.activeElement !== el) document.activeElement.blur();
+  if (!el.vlist && el.scrollIntoView) el.scrollIntoView({ block: 'nearest' });
+  clearTimeout(tabTimer);
+  if (el.dataset.tab && el.dataset.tab !== S.tab) tabTimer = setTimeout(() => setTab(el.dataset.tab, true), 350);
+  clearTimeout(secTimer);
+  if (el.dataset.sec && el.dataset.sec !== S.setSec) secTimer = setTimeout(() => showSection(el.dataset.sec), 250);
+}
+function move(dir, held) {
+  if (dir === 'left' || dir === 'right') { flushCat(); flushItem(); }
+  const cur = document.querySelector('.focus');
+  if (!cur || !visible(cur)) return focus(firstFocusable());
+  if (cur.vlist && (dir === 'up' || dir === 'down') && cur.vlist.move(dir === 'up' ? -1 : 1)) return;
+  // settings: ▶ from a section name goes into its page (its first row), ◀ from the page back to the name
+  if (cur.dataset.sec && dir === 'right') return focus(document.querySelector('#spane [data-f]'));
+  const a = rectOf(cur);
+  let best = null, bestD = Infinity;
+  // ◀ ▶ inside the page never jump up to the top bar while something in that direction is level with the lists
+  // (from the first row the tabs were nearer than the details' buttons)
+  const sideways = (dir === 'left' || dir === 'right') && !cur.classList.contains('tab');
+  const els = focusables();
+  const skipTabs = sideways && els.some((el) => el !== cur && !el.classList.contains('tab') && (() => {
+    const r = rectOf(el); return dir === 'left' ? r.right <= a.left + 4 : r.left >= a.right - 4; })());
+  for (const el of els) {
+    if (el === cur || (skipTabs && el.classList.contains('tab'))) continue;
+    const r = rectOf(el);
+    // a list counts at our height (its selected row may be far away vertically)
+    const b = el.vlist && (dir === 'left' || dir === 'right') ? { left: r.left, right: r.right, top: a.top, bottom: a.bottom } : r;
+    const ok = dir === 'up' ? b.bottom <= a.top + 4 : dir === 'down' ? b.top >= a.bottom - 4 : dir === 'left' ? b.right <= a.left + 4 : b.left >= a.right - 4;
+    if (!ok) continue;
+    // distance = the gap between the facing edges (not the centres: a wide row next to us is near even if its centre isn't),
+    // plus how far it is off to the side (0 when the two overlap on that axis)
+    const gap = (lo1, hi1, lo2, hi2) => Math.max(0, lo2 - hi1, lo1 - hi2);
+    const main = dir === 'up' ? a.top - b.bottom : dir === 'down' ? b.top - a.bottom : dir === 'left' ? a.left - b.right : b.left - a.right;
+    const side = dir === 'up' || dir === 'down' ? gap(a.left, a.right, b.left, b.right) : gap(a.top, a.bottom, b.top, b.bottom);
+    const dist = Math.max(0, main) + side * 2.5;
+    if (dist < bestD) { bestD = dist; best = el; }
+  }
+  // from a settings page, the way back is always to its own section name (not whichever name is level with the row)
+  if (best && best.dataset.sec && cur.closest("#spane")) best = document.querySelector(`[data-sec="${S.setSec}"]`);
+  // a held arrow (auto-repeat) stops at the edge: only a new press goes on up to the top bar
+  if (best && held && best.closest('header') && !cur.closest('header')) return;
+  if (best) focus(best);
+}
+let lastBack = 0;
+window.onBack = () => {
+  if (window.KB && KB.open_) { KB.close(); return true; }
+  if ($('modal').classList.contains('show')) { closeModal(); return true; }
+  const cur = document.querySelector('.focus');
+  if (document.activeElement && document.activeElement.tagName === 'INPUT') { document.activeElement.blur(); return true; }
+  if (carry) { cancelCarry(); return true; }
+  if (S.edit) { endEdit(); return true; }
+  if (S.series) { closeSeries(); return true; }
+  if (cur && cur.closest('#spane')) { focus(document.querySelector(`[data-sec="${S.setSec}"]`)); return true; }
+  if (cur && itemsL && (cur === itemsL.el || cur.closest('#cDetail')) && visible(catsL.el)) { focus(catsL.el); return true; }
+  if (cur && !cur.classList.contains('tab')) { focus(document.querySelector('.tab.on')); return true; }
+  if (settings.exitConfirm && Date.now() - lastBack > 2500) { lastBack = Date.now(); toast(t('Press Back again to exit')); return true; }
+  return false;
+};
+document.addEventListener('keydown', (e) => {
+  const map = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' };
+  const inInput = document.activeElement && document.activeElement.tagName === 'INPUT';
+  if (inInput) {
+    // typing: ◀▶ move the caret; ▲▼ / Enter leave the box
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') { e.preventDefault(); document.activeElement.blur(); move(map[e.key]); }
+    else if (e.key === 'Enter') { e.preventDefault(); document.activeElement.blur(); if (S.tab === 'search' && !$('modal').classList.contains('show')) focus(catsL.items.length ? itemsL.el : $('q')); else move('down'); }
+    else if (e.key === 'Escape') { e.preventDefault(); document.activeElement.blur(); }
+    return;
+  }
+  const cur = document.querySelector('.focus');
+  // archive window: ◀ ▶ on a programme = the day shown on that side (the focus stays in the list)
+  if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && cur && cur.classList.contains('arcp')) {
+    const days = [...document.querySelectorAll('#dlg [data-act=aDay]')], at = days.findIndex((b) => b.classList.contains('on'));
+    const vis = days.map((b) => b.getBoundingClientRect().left), want = e.key === 'ArrowLeft' ? -1 : 1;
+    const side = days.map((b, i) => i).filter((i) => (vis[i] - vis[at]) * want > 0).sort((a, b) => Math.abs(vis[a] - vis[at]) - Math.abs(vis[b] - vis[at]))[0];
+    e.preventDefault();
+    if (side != null) { activate(days[side]); focus(document.querySelector('#dlg .arcp[data-now]') || document.querySelector('#dlg .arcp') || document.querySelector('#dlg [data-act=aDay].on')); }
+    return;
+  }
+  // a choice window: ▲ ▼ go round (▲ on the first option = the last one)
+  if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && cur && cur.classList.contains('choice')) {
+    const all = [...document.querySelectorAll('#dlg .choice')], i = all.indexOf(cur);
+    e.preventDefault();
+    focus(all[(i + (e.key === 'ArrowUp' ? -1 : 1) + all.length) % all.length]);
+    return;
+  }
+  // a choice window: 1–9 on the remote picks that option at once
+  if (/^[1-9]$/.test(e.key) && $('modal').classList.contains('show')) {
+    const c = document.querySelectorAll('#dlg .choice')[Number(e.key) - 1];
+    if (c) { e.preventDefault(); focus(c); activate(c); return; }
+  }
+  if (carry && !$('modal').classList.contains('show')) {
+    const d = { ArrowUp: -1, ArrowDown: 1, PageUp: -10, PageDown: 10, ChannelUp: -10, ChannelDown: 10 }[e.key];
+    if (d) { e.preventDefault(); return carryStep(d); }
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); return; }
+  }
+  if (map[e.key]) { e.preventDefault(); const held = arrowDown[e.key] || e.repeat; arrowDown[e.key] = true; move(map[e.key], held); }
+  else if (e.key === 'PageUp' || e.key === 'PageDown' || e.key === 'ChannelUp' || e.key === 'ChannelDown') {
+    e.preventDefault();
+    if (cur && cur.vlist) cur.vlist.move((e.key === 'PageUp' || e.key === 'ChannelUp' ? -1 : 1) * cur.vlist.visible());
+  }
+  else if (e.key === 'Enter' || e.key === ' ') {
+    // OK is acted on when released; held 0.6s = long press (archive on a channel)
+    e.preventDefault();
+    // a held button sends more key-downs before its key-up (the TV's WebView doesn't flag them as repeats);
+    // everything until the key-up belongs to the same press (okHeld), so a long press never also picks something
+    const t = performance.now();
+    if (okHeld && t - okLast < 1500) { okLast = t; if (!okLong) { clearTimeout(okTimer); okLong = true; longPress(okDown); } return; }
+    okHeld = true; okLast = t; okDown = cur; okLong = false;
+    clearTimeout(okTimer);
+    okTimer = setTimeout(() => { if (okHeld && !okLong) { okLong = true; longPress(okDown); } }, 600);
+  }
+  else if (e.key === 'Escape' || e.key === 'Backspace' || e.key === 'BrowserBack' || e.key === 'GoBack') { e.preventDefault(); window.onBack(); }
+});
+let okDown = null, okHeld = false, okLong = false, okLast = 0, okTimer = 0;
+// arrows held down: the TV's WebView doesn't always flag repeats, so a key-down before its key-up counts as held
+const arrowDown = {};
+const arrowsUp = () => { for (const k in arrowDown) arrowDown[k] = false; };
+addEventListener('blur', arrowsUp);
+document.addEventListener('visibilitychange', arrowsUp);
+document.addEventListener('keyup', (e) => {
+  arrowDown[e.key] = false;
+  if ((e.key === 'Enter' || e.key === ' ') && okHeld) {
+    clearTimeout(okTimer);
+    okHeld = false;
+    const el = okDown;
+    okDown = null;
+    if (!okLong) activate(el);
+  }
+});
+function longPress(el) {
+  if (S.edit || carry) return activate(el);
+  if (el && itemsL && el === itemsL.el && itemsL.cur && itemsL.cur.t === 'live') return openArchive(itemsL.cur);
+  // long OK on an episode: watched ↔ not watched
+  if (el && itemsL && el === itemsL.el && itemsL.cur && itemsL.cur.t === 'episode') {
+    const it = itemsL.cur, on = !isSeen(it) || !!positions()[it.u];
+    setSeen([it.u], on);
+    toast(on ? '✓ ' + t('Marked as watched') : t('Marked as unwatched'));
+    refreshSeen();
+    return;
+  }
+  activate(el);
+}
+document.addEventListener('click', (e) => {
+  const row = e.target.closest('.row');
+  if (row) {
+    const l = row.closest('.vlist').vlist;
+    const same = l.idx === Number(row.dataset.i) && l.el.classList.contains('focus');
+    l.select(Number(row.dataset.i)); focus(l.el);
+    if (same || l === catsL) activate(l.el);
+    return;
+  }
+  const el = e.target.closest('[data-f]');
+  if (el) { focus(el); activate(el); }
+});
+document.addEventListener('wheel', (e) => { const l = e.target.closest('.vlist'); if (l) l.vlist.move(e.deltaY > 0 ? 3 : -3); }, { passive: true });
+$('q').addEventListener('input', runSearch);
+// the TV keyboard can move into another box by itself: keep the highlight on the box that has the caret
+document.addEventListener('focusin', (e) => { if (e.target.tagName === 'INPUT' && !e.target.classList.contains('focus')) focus(e.target); });
+
+// ---------- start ----------
+catsL = new VList($('cats'), 38, catRow);
+itemsL = new VList($('items'), 50, itemRow);
+let catTimer = 0;
+let catPending = false;
+catsL.onMove = () => { clearTimeout(catTimer); catPending = true; catTimer = setTimeout(flushCat, 120); };
+// a key that leaves the category list must not race the delayed refill
+function flushCat() { clearTimeout(catTimer); if (catPending) { catPending = false; fillItems(0); savePosState(); } }
+let itemTimer = 0;
+let itemPending = false;
+itemsL.onMove = () => { clearTimeout(itemTimer); itemPending = true; itemTimer = setTimeout(flushItem, 90); };
+function flushItem() {
+  clearTimeout(itemTimer);
+  if (!itemPending) return;
+  itemPending = false;
+  renderDetail(); savePosState();
+  if (itemsL.cur && itemsL.cur.t === 'live') wantEpg(itemsL.visibleItems());
+}
+function tick() { $('clock').textContent = hm(Date.now()); }
+setInterval(tick, 10000); tick();
+// the hours shown in the guide move on: redraw rows each minute
+setInterval(() => { if (S.tab !== 'settings') refreshLists(); }, 60000);
+function fit() {
+  const t = Number(settings.text) || 1, W = Math.round(960 / t), H = Math.round(540 / t);
+  $('tv').style.width = W + 'px'; $('tv').style.height = H + 'px';
+  $('tv').style.transform = `scale(${Math.min(innerWidth / W, innerHeight / H)})`;
+  unscroll();
+  if (catsL) { catsL.draw(); itemsL.draw(); }
+}
+/** The canvas never moves: the TV's WebView scrolls the window / the canvas itself to bring a focused element into
+ *  view when it doesn't fit (bigger text). Only the inner lists may scroll. */
+function unscroll() {
+  if (scrollX || scrollY) scrollTo(0, 0);
+  for (const el of [document.documentElement, document.body, $('tv'), $('browse'), $('settingsView'), $('welcome')]) {
+    if (el && (el.scrollTop || el.scrollLeft)) { el.scrollTop = 0; el.scrollLeft = 0; }
+  }
+}
+addEventListener('scroll', unscroll, true);
+addEventListener('resize', fit);
+
+// the icon really in use on this TV (it lives in the system, not in the page's storage)
+// (icons from before v2.5 had other names: the TV now shows the default one, so the choice made then is applied again)
+if (NATIVE) { try { const was = settings.icon; settings.icon = Android.getIcon() || settings.icon;
+  if (!LOGOS[was] && ZLOGO.legacy[was] && settings.icon === ZLOGO.def) { settings.icon = ZLOGO.legacy[was]; Android.setIcon(settings.icon); }
+  store.set('settings', settings); } catch (e) {} }
+else settings.icon = logoOf(settings.icon);
+applyLang();
+applyTheme();
+fit();
+document.documentElement.classList.add('ready');
+if (!playlists.length) { render(); focus(document.querySelector('#welcome [data-f]')); }
+else {
+  // Start-up → "Open on"
+  const t0 = settings.openTab === 'last' ? store.get('lastTab', 'live') : settings.openTab;
+  S.tab = ['live', 'fav', 'movie', 'series'].includes(t0) && !(t0 === 'series' && !settings.showContent) ? t0 : 'live';
+  if ((activePl() || {}).type === 'local' && S.tab !== 'fav') S.tab = 'series';
+  loadCatalog(false).then(async () => { focus(firstFocusable()); toLastChannel(); await loadLibrary(); toContinue(); });
+  render(); focus(firstFocusable());
+}
+</script>
+</body>
+</html>

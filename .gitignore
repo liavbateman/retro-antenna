@@ -1,0 +1,7 @@
+build/
+libs/
+libs-dex/
+*.apk
+*.keystore
+*.jks
+*.log

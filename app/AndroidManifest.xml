@@ -1,0 +1,318 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.liav.zapper"
+    android:versionCode="65"
+    android:versionName="7.6">
+
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- the library: series copied to the TV's Movies/RetroAntenna folder (granted with adb pm grant, see README) -->
+    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+    <uses-feature android:name="android.software.leanback" android:required="false" />
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+
+    <application
+        android:label="@string/app_name"
+        android:icon="@drawable/icon_antenna_coral"
+        android:banner="@drawable/banner_antenna_coral"
+        android:allowBackup="false"
+        android:usesCleartextTraffic="true"
+        android:largeHeap="true"
+        android:hardwareAccelerated="true"
+        android:theme="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen"
+        android:debuggable="true">
+
+        <activity android:name=".MainActivity" android:exported="true"
+            android:configChanges="orientation|screenSize|keyboard|keyboardHidden|navigation"
+            android:windowSoftInputMode="adjustPan">
+            <!-- opened from the home screen through one of the Icon_* aliases below (Settings → Display → App icon) -->
+        </activity>
+
+
+        <activity-alias android:name=".Icon_antenna_coral" android:targetActivity=".MainActivity" android:exported="true"
+            android:enabled="true" android:icon="@drawable/icon_antenna_coral" android:banner="@drawable/banner_antenna_coral" android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icon_antenna_sky" android:targetActivity=".MainActivity" android:exported="true"
+            android:enabled="false" android:icon="@drawable/icon_antenna_sky" android:banner="@drawable/banner_antenna_sky" android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icon_antenna_mint" android:targetActivity=".MainActivity" android:exported="true"
+            android:enabled="false" android:icon="@drawable/icon_antenna_mint" android:banner="@drawable/banner_antenna_mint" android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icon_antenna_grape" android:targetActivity=".MainActivity" android:exported="true"
+            android:enabled="false" android:icon="@drawable/icon_antenna_grape" android:banner="@drawable/banner_antenna_grape" android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icon_antenna_sun" android:targetActivity=".MainActivity" android:exported="true"
+            android:enabled="false" android:icon="@drawable/icon_antenna_sun" android:banner="@drawable/banner_antenna_sun" android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icon_antenna_rose" android:targetActivity=".MainActivity" android:exported="true"
+            android:enabled="false" android:icon="@drawable/icon_antenna_rose" android:banner="@drawable/banner_antenna_rose" android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icon_antenna_night" android:targetActivity=".MainActivity" android:exported="true"
+            android:enabled="false" android:icon="@drawable/icon_antenna_night" android:banner="@drawable/banner_antenna_night" android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icon_smile_coral" android:targetActivity=".MainActivity" android:exported="true"
+            android:enabled="false" android:icon="@drawable/icon_smile_coral" android:banner="@drawable/banner_smile_coral" android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icon_smile_sky" android:targetActivity=".MainActivity" android:exported="true"
+            android:enabled="false" android:icon="@drawable/icon_smile_sky" android:banner="@drawable/banner_smile_sky" android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icon_smile_mint" android:targetActivity=".MainActivity" android:exported="true"
+            android:enabled="false" android:icon="@drawable/icon_smile_mint" android:banner="@drawable/banner_smile_mint" android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icon_smile_grape" android:targetActivity=".MainActivity" android:exported="true"
+            android:enabled="false" android:icon="@drawable/icon_smile_grape" android:banner="@drawable/banner_smile_grape" android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icon_smile_sun" android:targetActivity=".MainActivity" android:exported="true"
+            android:enabled="false" android:icon="@drawable/icon_smile_sun" android:banner="@drawable/banner_smile_sun" android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icon_smile_rose" android:targetActivity=".MainActivity" android:exported="true"
+            android:enabled="false" android:icon="@drawable/icon_smile_rose" android:banner="@drawable/banner_smile_rose" android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icon_smile_night" android:targetActivity=".MainActivity" android:exported="true"
+            android:enabled="false" android:icon="@drawable/icon_smile_night" android:banner="@drawable/banner_smile_night" android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icon_signal_coral" android:targetActivity=".MainActivity" android:exported="true"
+            android:enabled="false" android:icon="@drawable/icon_signal_coral" android:banner="@drawable/banner_signal_coral" android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icon_signal_sky" android:targetActivity=".MainActivity" android:exported="true"
+            android:enabled="false" android:icon="@drawable/icon_signal_sky" android:banner="@drawable/banner_signal_sky" android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icon_signal_mint" android:targetActivity=".MainActivity" android:exported="true"
+            android:enabled="false" android:icon="@drawable/icon_signal_mint" android:banner="@drawable/banner_signal_mint" android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icon_signal_grape" android:targetActivity=".MainActivity" android:exported="true"
+            android:enabled="false" android:icon="@drawable/icon_signal_grape" android:banner="@drawable/banner_signal_grape" android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icon_signal_sun" android:targetActivity=".MainActivity" android:exported="true"
+            android:enabled="false" android:icon="@drawable/icon_signal_sun" android:banner="@drawable/banner_signal_sun" android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icon_signal_rose" android:targetActivity=".MainActivity" android:exported="true"
+            android:enabled="false" android:icon="@drawable/icon_signal_rose" android:banner="@drawable/banner_signal_rose" android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icon_signal_night" android:targetActivity=".MainActivity" android:exported="true"
+            android:enabled="false" android:icon="@drawable/icon_signal_night" android:banner="@drawable/banner_signal_night" android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icon_wink_coral" android:targetActivity=".MainActivity" android:exported="true"
+            android:enabled="false" android:icon="@drawable/icon_wink_coral" android:banner="@drawable/banner_wink_coral" android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icon_wink_sky" android:targetActivity=".MainActivity" android:exported="true"
+            android:enabled="false" android:icon="@drawable/icon_wink_sky" android:banner="@drawable/banner_wink_sky" android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icon_wink_mint" android:targetActivity=".MainActivity" android:exported="true"
+            android:enabled="false" android:icon="@drawable/icon_wink_mint" android:banner="@drawable/banner_wink_mint" android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icon_wink_grape" android:targetActivity=".MainActivity" android:exported="true"
+            android:enabled="false" android:icon="@drawable/icon_wink_grape" android:banner="@drawable/banner_wink_grape" android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icon_wink_sun" android:targetActivity=".MainActivity" android:exported="true"
+            android:enabled="false" android:icon="@drawable/icon_wink_sun" android:banner="@drawable/banner_wink_sun" android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icon_wink_rose" android:targetActivity=".MainActivity" android:exported="true"
+            android:enabled="false" android:icon="@drawable/icon_wink_rose" android:banner="@drawable/banner_wink_rose" android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icon_wink_night" android:targetActivity=".MainActivity" android:exported="true"
+            android:enabled="false" android:icon="@drawable/icon_wink_night" android:banner="@drawable/banner_wink_night" android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icon_bars_coral" android:targetActivity=".MainActivity" android:exported="true"
+            android:enabled="false" android:icon="@drawable/icon_bars_coral" android:banner="@drawable/banner_bars_coral" android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icon_bars_sky" android:targetActivity=".MainActivity" android:exported="true"
+            android:enabled="false" android:icon="@drawable/icon_bars_sky" android:banner="@drawable/banner_bars_sky" android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icon_bars_mint" android:targetActivity=".MainActivity" android:exported="true"
+            android:enabled="false" android:icon="@drawable/icon_bars_mint" android:banner="@drawable/banner_bars_mint" android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icon_bars_grape" android:targetActivity=".MainActivity" android:exported="true"
+            android:enabled="false" android:icon="@drawable/icon_bars_grape" android:banner="@drawable/banner_bars_grape" android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icon_bars_sun" android:targetActivity=".MainActivity" android:exported="true"
+            android:enabled="false" android:icon="@drawable/icon_bars_sun" android:banner="@drawable/banner_bars_sun" android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icon_bars_rose" android:targetActivity=".MainActivity" android:exported="true"
+            android:enabled="false" android:icon="@drawable/icon_bars_rose" android:banner="@drawable/banner_bars_rose" android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity-alias android:name=".Icon_bars_night" android:targetActivity=".MainActivity" android:exported="true"
+            android:enabled="false" android:icon="@drawable/icon_bars_night" android:banner="@drawable/banner_bars_night" android:label="@string/app_name">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+        <activity android:name=".PlayerActivity" android:exported="false"
+            android:configChanges="orientation|screenSize|keyboard|keyboardHidden|navigation|screenLayout|smallestScreenSize" />
+    </application>
+</manifest>
